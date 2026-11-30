@@ -141,7 +141,14 @@ export const SidebarContent = styled(Box)(({ theme }) => ({
   padding: theme.spacing(2),
   flexGrow: 1,
   minHeight: 0,
-  overflow: 'auto'
+  overflow: 'auto',
+  '& .MuiFormControlLabel-root:has(.MuiSwitch-root)': {
+    marginLeft: 0,
+    marginRight: 0,
+    '& .MuiSwitch-root': {
+      marginLeft: '-4px'
+    }
+  }
 }))
 
 export const SidebarActions = styled(Stack)(({ theme }) => ({
