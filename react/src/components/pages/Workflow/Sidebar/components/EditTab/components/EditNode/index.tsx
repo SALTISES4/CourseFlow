@@ -129,13 +129,13 @@ const EditNodeForm = ({
   const { data: referenceData } = useReferenceData()
   const { contextLabel, taskClassificationLabel } = useReferenceLabels()
 
-  const { linkedWorkflow } = node
+  const { linkedWorkflow, linkedWorkflowUuid } = node
   const isCourseParent = parentWorkflowType === 'course'
   const isProgramParent = parentWorkflowType === 'program'
   const isActivityParent = parentWorkflowType === 'activity'
   const showLinkButton = canLinkWorkflow(parentWorkflowType)
 
-  const isLinked = !!node.linkedWorkflowUuid
+  const isLinked = !!linkedWorkflowUuid
   const linkedMetadata = linkedWorkflow?.overviewMetadata
 
   const { data: projectTags = [] } = useQuery({
