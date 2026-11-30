@@ -82,15 +82,6 @@ const EditNode = ({ nodeId }: { nodeId: string }) => {
   )
   const graph = useSelector(graphSelector)
 
-  const linkedWorkflowSelector = useMemo(
-    () =>
-      node?.linkedWorkflowUuid
-        ? selectWorkflowByUuid(node.linkedWorkflowUuid)
-        : () => undefined,
-    [node?.linkedWorkflowUuid]
-  )
-  const linkedWorkflowCache = useSelector(linkedWorkflowSelector)
-
   const { data: parentWorkflowResp } = useQuery({
     ...getWorkflowOptions({
       path: { uuid: graph?.workflowUuid ?? '' }
@@ -109,7 +100,6 @@ const EditNode = ({ nodeId }: { nodeId: string }) => {
       graphUuid={node.graphUuid}
       parentWorkflowType={graph?.workflowType ?? null}
       projectUuid={parentWorkflowResp?.item.projectUuid ?? null}
-      linkedWorkflowTitle={linkedWorkflowCache?.title}
     />
   )
 }
@@ -118,14 +108,12 @@ const EditNodeForm = ({
   node,
   graphUuid,
   parentWorkflowType,
-  projectUuid,
-  linkedWorkflowTitle
+  projectUuid
 }: {
   node: NodeEntity
   graphUuid: string
   parentWorkflowType: string | null
   projectUuid: string | null
-  linkedWorkflowTitle?: string
 }) => {
   const { t } = useTranslation('workflow')
   const { t: tCommon } = useTranslation('common')
@@ -141,20 +129,14 @@ const EditNodeForm = ({
   const { data: referenceData } = useReferenceData()
   const { contextLabel, taskClassificationLabel } = useReferenceLabels()
 
-  const isLinked = Boolean(node.linkedWorkflowUuid)
+  const { linkedWorkflow } = node
   const isCourseParent = parentWorkflowType === 'course'
   const isProgramParent = parentWorkflowType === 'program'
   const isActivityParent = parentWorkflowType === 'activity'
   const showLinkButton = canLinkWorkflow(parentWorkflowType)
 
-  const { data: linkedWorkflowResp } = useQuery({
-    ...getWorkflowOptions({
-      path: { uuid: node.linkedWorkflowUuid ?? '' }
-    }),
-    enabled: isLinked && Boolean(node.linkedWorkflowUuid)
-  })
-  const linkedWorkflowDetail = linkedWorkflowResp?.item
-  const linkedMetadata = linkedWorkflowDetail?.overviewMetadata
+  const isLinked = !!node.linkedWorkflowUuid
+  const linkedMetadata = linkedWorkflow?.overviewMetadata
 
   const { data: projectTags = [] } = useQuery({
     ...listProjectTagsOptions({ path: { uuid: projectUuid ?? '' } }),
@@ -162,10 +144,8 @@ const EditNodeForm = ({
   })
 
   const mirroredTitle =
-    linkedWorkflowDetail?.title ??
-    linkedWorkflowTitle ??
-    nodeTitleFallback(t('linked.untitledNode'))
-  const mirroredDescription = linkedWorkflowDetail?.description ?? ''
+    linkedWorkflow?.title ?? nodeTitleFallback(t('linked.untitledNode'))
+  const mirroredDescription = linkedWorkflow?.description ?? node.description
   const editableTitle = displayEditableSystemTitle(
     t,
     node,

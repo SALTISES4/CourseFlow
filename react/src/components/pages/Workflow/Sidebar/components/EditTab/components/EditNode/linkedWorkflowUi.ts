@@ -17,9 +17,10 @@ export function linkWorkflowActionLabel(
       ? 'linkAction.removeWorkflow'
       : 'linkAction.linkWorkflow'
   } as const
-  const type = parentWorkflowType === 'program' || parentWorkflowType === 'course'
-    ? parentWorkflowType
-    : 'workflow'
+  const type =
+    parentWorkflowType === 'program' || parentWorkflowType === 'course'
+      ? parentWorkflowType
+      : 'workflow'
   return t(keys[type])
 }
 
