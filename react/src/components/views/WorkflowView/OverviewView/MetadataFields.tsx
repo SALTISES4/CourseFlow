@@ -211,21 +211,24 @@ const MetadataFields = ({
                   {wholeHoursField(
                     t('metadata.theory'),
                     'theoryTimeMinutes',
-                    ponderationAutomatic
+                    ponderationAutomatic,
+                    true
                   )}
                 </Grid>
                 <Grid item xs={12} md={4}>
                   {wholeHoursField(
                     t('metadata.practical'),
                     'practicalTimeMinutes',
-                    ponderationAutomatic
+                    ponderationAutomatic,
+                    true
                   )}
                 </Grid>
                 <Grid item xs={12} md={4}>
                   {wholeHoursField(
                     t('metadata.individual'),
                     'individualTimeMinutes',
-                    ponderationAutomatic
+                    ponderationAutomatic,
+                    true
                   )}
                 </Grid>
               </Grid>

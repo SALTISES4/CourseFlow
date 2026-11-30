@@ -79,6 +79,7 @@ def _node_tag_ids(n: Node) -> list[int]:
 
 def _node_payload(n: Node) -> dict:
     from course_flow.core.node_meta import read_node_meta_fields
+    from course_flow.api.deps import get_graph_view_service
 
     meta_fields = read_node_meta_fields(n)
     return {
@@ -95,6 +96,11 @@ def _node_payload(n: Node) -> dict:
         "workflow_uuid": n.workflow.uuid if n.workflow_id else None,
         "linked_workflow_uuid": (
             n.linked_workflow.uuid if n.linked_workflow_id else None
+        ),
+        "linked_workflow": (
+            get_graph_view_service().get_linked_workflow_detail(n.linked_workflow.uuid)
+            if n.linked_workflow_id
+            else None
         ),
         "thread_uuid": n.thread.uuid if n.thread_id else None,
         "outcome_uuids": [o.uuid for o in n.outcomes.all()],

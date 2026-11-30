@@ -61,7 +61,6 @@ type ExtraColumnLeaf = {
   className?: string
   format?: 'durationHours' | 'wholeHours'
   grandTotal?: {
-    include: boolean
     testId: string
   }
   headerTestId?: string
@@ -184,7 +183,6 @@ const makeSelectOutcomeTable = lruMemoize(
             className: 'bg-dark',
             format: 'durationHours',
             grandTotal: {
-              include: true,
               testId: 'workflow-outcome-table-grand-total-hours-cell'
             },
             headerTestId: 'workflow-outcome-table-total-hours-column',
@@ -202,7 +200,6 @@ const makeSelectOutcomeTable = lruMemoize(
                 labelKey: 'outcomeTable.summary.generalEducation',
                 format: 'wholeHours',
                 grandTotal: {
-                  include: true,
                   testId:
                     'workflow-outcome-table-grand-total-general-education-cell'
                 },
@@ -215,7 +212,6 @@ const makeSelectOutcomeTable = lruMemoize(
                 labelKey: 'outcomeTable.summary.specificEducation',
                 format: 'wholeHours',
                 grandTotal: {
-                  include: true,
                   testId:
                     'workflow-outcome-table-grand-total-specific-education-cell'
                 },
@@ -233,7 +229,6 @@ const makeSelectOutcomeTable = lruMemoize(
                 labelKey: 'outcomeTable.summary.theory',
                 format: 'wholeHours',
                 grandTotal: {
-                  include: true,
                   testId: 'workflow-outcome-table-grand-total-theory-cell'
                 },
                 nodeTestId: 'workflow-outcome-table-theory-cell',
@@ -244,7 +239,6 @@ const makeSelectOutcomeTable = lruMemoize(
                 labelKey: 'outcomeTable.summary.practical',
                 format: 'wholeHours',
                 grandTotal: {
-                  include: true,
                   testId: 'workflow-outcome-table-grand-total-practical-cell'
                 },
                 nodeTestId: 'workflow-outcome-table-practical-cell',
@@ -255,7 +249,6 @@ const makeSelectOutcomeTable = lruMemoize(
                 labelKey: 'outcomeTable.summary.individualWork',
                 format: 'wholeHours',
                 grandTotal: {
-                  include: true,
                   testId: 'workflow-outcome-table-grand-total-individual-cell'
                 },
                 nodeTestId: 'workflow-outcome-table-individual-cell',
@@ -268,7 +261,6 @@ const makeSelectOutcomeTable = lruMemoize(
                 className: 'bg-dark',
                 format: 'wholeHours',
                 grandTotal: {
-                  include: true,
                   testId:
                     'workflow-outcome-table-grand-total-ponderation-hours-cell'
                 },
@@ -283,7 +275,6 @@ const makeSelectOutcomeTable = lruMemoize(
             labelKey: 'outcomeTable.summary.credits',
             className: 'bg-dark',
             grandTotal: {
-              include: false,
               testId: 'workflow-outcome-table-grand-total-credits-cell'
             },
             nodeTestId: 'workflow-outcome-table-credits-cell',

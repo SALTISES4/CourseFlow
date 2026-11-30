@@ -33,7 +33,8 @@ const OverviewTab = ({
   disciplines,
   owner,
   isPublished,
-  tags
+  tags,
+  workflows
 }: ProjectDetailOut) => {
   const { t } = useTranslation('project')
   const { t: tCommon } = useTranslation('common')
@@ -44,6 +45,7 @@ const OverviewTab = ({
   const canPublish = useResourcePermission(ProjectPermission.PUBLISH_PROJECT)
   const visibilityMutation = useMutation(updateProjectMutation())
   const projectQueryKey = getProjectQueryKey({ path: { uuid: uuid ?? '' } })
+  const projectWorkflowsUuid = workflows?.map((w) => w.uuid)
 
   const updateVisibility = async (nextPublished: boolean) => {
     try {
@@ -143,7 +145,11 @@ const OverviewTab = ({
         </SC.InfoBlockContent>
       </SC.InfoBlock>
 
-      <TagsSection projectUuid={uuid ?? ''} data={tags ?? []} />
+      <TagsSection
+        workflowUuids={projectWorkflowsUuid}
+        projectUuid={uuid ?? ''}
+        data={tags ?? []}
+      />
 
       <StyledDialog open={!!show} onClose={onClose} fullWidth maxWidth="sm">
         <DialogTitle>{t('actions.publish')}</DialogTitle>

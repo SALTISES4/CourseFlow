@@ -1,5 +1,6 @@
 import {
   getProjectQueryKey,
+  getWorkflowQueryKey,
   listProjectTagsQueryKey
 } from '@cf/api/gen/@tanstack/react-query.gen'
 import {
@@ -19,15 +20,32 @@ import { useTranslation } from 'react-i18next'
 import Tag from './Tag'
 
 type PropsType = {
+  workflowUuids?: string[]
   projectUuid: string
   data: TagListItemOut[]
 }
 
-const Tags = ({ projectUuid, data }: PropsType) => {
+const Tags = ({ workflowUuids, projectUuid, data }: PropsType) => {
   const { t } = useTranslation('project')
   const [state, setState] = useState<TagListItemOut[]>(data)
   const canEdit = useResourcePermission(ProjectPermission.EDIT_PROJECT)
   const queryClient = useQueryClient()
+
+  // invalidate all workflows queries caches when tags are updated
+  const invalidateWorkflows = useCallback(
+    (workflowUuids: string[]) => {
+      return Promise.all(
+        workflowUuids.map((workflowUuid) =>
+          queryClient.invalidateQueries({
+            queryKey: getWorkflowQueryKey({
+              path: { uuid: workflowUuid }
+            })
+          })
+        )
+      )
+    },
+    [queryClient]
+  )
 
   const syncProjectTags = useCallback(
     (tags: TagListItemOut[]) => {
@@ -40,8 +58,12 @@ const Tags = ({ projectUuid, data }: PropsType) => {
       void queryClient.invalidateQueries({
         queryKey: getProjectQueryKey({ path: { uuid: projectUuid } })
       })
+
+      if (workflowUuids) {
+        void invalidateWorkflows(workflowUuids)
+      }
     },
-    [projectUuid, queryClient]
+    [projectUuid, queryClient, workflowUuids, invalidateWorkflows]
   )
 
   const onChange = useCallback(
