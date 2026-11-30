@@ -78,8 +78,8 @@ def _node_tag_ids(n: Node) -> list[int]:
 
 
 def _node_payload(n: Node) -> dict:
-    from course_flow.core.node_meta import read_node_meta_fields
     from course_flow.api.deps import get_graph_view_service
+    from course_flow.core.node_meta import read_node_meta_fields
 
     meta_fields = read_node_meta_fields(n)
     return {
