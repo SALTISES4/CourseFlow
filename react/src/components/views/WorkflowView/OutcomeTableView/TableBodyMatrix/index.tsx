@@ -390,13 +390,11 @@ const GrandTotalRow = ({
                   data-test-id={column.grandTotal?.testId}
                   role="gridcell"
                 >
-                  {column.grandTotal?.include
-                    ? renderExtraColumnValue(
-                        sumGrandTotalValues(column.values, nodeUuids),
-                        column.format,
-                        i18n.language
-                      )
-                    : null}
+                  {renderExtraColumnValue(
+                    sumGrandTotalValues(column.values, nodeUuids),
+                    column.format,
+                    i18n.language
+                  )}
                 </Styled.TableCell>
               ))}
             </Styled.CheckmarkGroup>
@@ -411,13 +409,11 @@ const GrandTotalRow = ({
               data-test-id={group.grandTotal?.testId}
               role="gridcell"
             >
-              {group.grandTotal?.include
-                ? renderExtraColumnValue(
-                    sumGrandTotalValues(group.values, nodeUuids),
-                    group.format,
-                    i18n.language
-                  )
-                : null}
+              {renderExtraColumnValue(
+                sumGrandTotalValues(group.values, nodeUuids),
+                group.format,
+                i18n.language
+              )}
             </Styled.TableCell>
           </Styled.CheckmarkGroup>
         )
