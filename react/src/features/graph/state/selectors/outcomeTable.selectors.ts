@@ -373,6 +373,7 @@ function populateExtraColumns(
     linkedWorkflow?.individualTimeMinutes ?? node.ponderationIndividualMinutes
   const isSpecific = node.specificEducation
 
+  const credits = linkedWorkflow?.credits ?? node.credits
   const timeRequired = getEffectiveNodeTimeMinutes(node)
 
   const values: Record<ExtraColumnValueKey, number | null | undefined> = {
@@ -383,7 +384,7 @@ function populateExtraColumns(
     ponderationIndividualMinutes: individual,
     totalDurationMinutes: timeRequired,
     ponderationTotalMinutes: sumNullableValues([theory, practice, individual]),
-    totalCredits: node.credits
+    totalCredits: credits
   }
 
   for (const column of Object.keys(values) as ExtraColumnValueKey[]) {
