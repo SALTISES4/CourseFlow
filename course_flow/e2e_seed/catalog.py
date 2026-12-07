@@ -70,7 +70,7 @@ def require_seed_asset(asset_id: str, *, kind: str | None = None) -> SeedAsset:
 
 
 ASSET_ID_PATTERN = re.compile(
-    r"['\"]((?:actor|project|workflow)\.[a-z0-9_]+)['\"]"
+    r"['\"]((?:actor|notification|project|workflow)\.[a-z0-9_]+)['\"]"
 )
 REQUIREMENT_ID_PATTERN = re.compile(r"FR-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d+")
 ACCESS_PATTERN = re.compile(

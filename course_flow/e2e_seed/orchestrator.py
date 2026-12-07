@@ -36,6 +36,7 @@ from course_flow.e2e_seed.constants import (
     E2E_FIXTURE_FAVOURITE_PROJECT_TITLES,
     E2E_FIXTURE_GRAPH_SEED,
     E2E_FIXTURE_HOME_PROJECT_TITLES,
+    E2E_FIXTURE_NOTIFICATION_PROJECT_TITLE,
     E2E_FIXTURE_PASSWORD,
     E2E_FIXTURE_PROGRAM_WORKFLOW_TITLE,
     E2E_FIXTURE_PROJECT_TITLE,
@@ -59,6 +60,7 @@ from course_flow.e2e_seed.graph_view import (
     generate_graph_shape,
     persist_edges_from_pairs,
 )
+from course_flow.e2e_seed.notifications import seed_notification_inboxes
 from course_flow.e2e_seed.project_builder import create_project, ensure_team
 from course_flow.e2e_seed.rng import SeededRNG
 from course_flow.e2e_seed.team import ensure_e2e_contributors, ensure_e2e_owner
@@ -311,6 +313,12 @@ def generate_e2e_fixtures(
             ),
         )
         ensure_team(restricted_project, restricted_owner)
+        notification_project = create_project(
+            restricted_owner,
+            title=E2E_FIXTURE_NOTIFICATION_PROJECT_TITLE,
+            description="Private project for testing contributor notifications with the E2E teacher.",
+        )
+        ensure_team(notification_project, restricted_owner)
         (
             _restricted_workflow,
             _restricted_sections,
@@ -477,10 +485,17 @@ def generate_e2e_fixtures(
         }
         runtime_assets = {
             **actor_assets,
+            **seed_notification_inboxes(),
             "project.primary": {"kind": "project", **primary_project_manifest},
             "project.restricted": {
                 "kind": "project",
                 **restricted_project_manifest,
+            },
+            "project.notification_membership": {
+                "kind": "project",
+                **_project_manifest(
+                    notification_project, asset_id="project.notification_membership"
+                ),
             },
             "project.templates": {
                 "kind": "project",

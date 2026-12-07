@@ -142,13 +142,33 @@ From **repo root**:
 just e2e-prepare
 ```
 
-This runs migrations on the local database, replaces the deterministic E2E fixture projects, and writes `tests/.playwright-fixtures/workflow.json`.
+This runs migrations on the local database, replaces the deterministic E2E fixture projects and inbox examples, and writes `tests/.playwright-fixtures/workflow.json`.
 
 It also regenerates `tests/docs/testing/e2e-seed-asset-dependencies.csv`. The committed
 asset catalog is `course_flow/e2e_seed/assets.json`; the CSV is a generated spreadsheet
 view and must not be edited directly.
 
 `PLAYWRIGHT_WORKFLOW_PATH` in `tests/.env` is **optional** — Playwright `globalSetup` and the `workflow` fixture read the manifest automatically. Set it only to override the manifest path.
+
+#### Notifications examples
+
+Local preparation and the UAT and AWS staging database rebuilds create the same notification examples. Use the usual E2E fixture credentials and open `/user/notifications`.
+
+| Account | Fresh inbox | What to exercise |
+| --- | --- | --- |
+| `teacher@courseflow.com` | 11 rows and 6 unread, including the sole row on page two | Added and removed project messages in English and French, relative ages, read and unread rows, badge total across pages, marking one or all as read, and deleting the last row on page two |
+| `commenter@courseflow.com` | One older message already marked as read | A populated inbox with no badge or **Mark all as read** action, and compatibility with messages saved before actor details were available |
+| `student@courseflow.com` | Empty on a freshly seeded database | Empty inbox and no unread badge |
+
+To restore the seeded rows and their relative ages after reads or deletes, run the following in the intended test environment's Django app. It refreshes only the example rows and leaves notifications created during actual contributor changes in place.
+
+```bash
+python manage.py cf_seed_e2e_data --notifications-only
+```
+
+For a live contributor scenario, sign in as `editor@courseflow.com`, open the Overview of **E2E FIXTURE - Notification Membership** from My Library, and add `teacher@courseflow.com` as a contributor. Check the teacher's inbox in a separate browser session. Remove the teacher and check for the second notification. This scenario exercises the contributor notification feature once deployed, while the seeded rows exercise inbox display and actions independently.
+
+For automated tests, use disposable accounts for inbox actions that change saved state. Simulate slow and failed requests to exercise loading and error states. Use a fixed clock set to the inbox asset's `seeded_at` from the seed manifest or refresh command output for exact relative-time assertions. Actor names and profile photos require the corresponding inbox data support.
 
 ### 4. Verify auth setup
 

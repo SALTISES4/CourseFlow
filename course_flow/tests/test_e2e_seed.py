@@ -5,19 +5,31 @@ Tests for deterministic E2E fixture generation and clear behavior.
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta
+from io import StringIO
 from pathlib import Path
 
 import pytest
+from django.core.management import call_command
 
+from course_flow.application.services.notification_service import (
+    NotificationService,
+)
 from course_flow.core.enum import AccountRole
 from course_flow.core.models import (
     Discipline,
     FavoriteGraph,
     FavoriteProject,
+    Notification,
     Project,
     Section,
     TeamUser,
+    User,
     Workflow,
+)
+from course_flow.core.system_notifications import (
+    PROJECT_CONTRIBUTOR_ADDED,
+    PROJECT_CONTRIBUTOR_REMOVED,
 )
 from course_flow.e2e_seed.catalog import seed_assets_by_id
 from course_flow.e2e_seed.clear import clear_e2e_fixtures
@@ -27,6 +39,7 @@ from course_flow.e2e_seed.constants import (
     E2E_FIXTURE_EDITOR_EMAIL,
     E2E_FIXTURE_FAVOURITE_PROJECT_TITLES,
     E2E_FIXTURE_HOME_PROJECT_TITLES,
+    E2E_FIXTURE_NOTIFICATION_PROJECT_TITLE,
     E2E_FIXTURE_PROJECT_TITLE,
     E2E_FIXTURE_PROJECT_TITLE_PREFIX,
     E2E_FIXTURE_RESTRICTED_PROJECT_TITLE,
@@ -225,10 +238,93 @@ def test_seed_asset_catalog_matches_runtime_manifest_contract():
     assert {
         "actor.teacher",
         "project.primary",
+        "project.notification_membership",
+        "notification.teacher_inbox",
+        "notification.all_read_inbox",
+        "notification.empty_inbox",
         "workflow.standard_activity",
         "workflow.navigation_course",
         "workflow.navigation_program",
     }.issubset(catalog_ids)
+
+
+@pytest.mark.django_db
+def test_e2e_notification_examples_cover_the_inbox_and_membership_project():
+    assets = generate_e2e_fixtures()["assets"]
+    teacher = User.objects.get(email=E2E_FIXTURE_TEACHER_EMAIL)
+    inbox = assets["notification.teacher_inbox"]
+    assert inbox["recipient_email"] == teacher.email
+    assert inbox["path"] == "/user/notifications"
+
+    service = NotificationService()
+    first_page = service.list_page_for_user(user_id=teacher.pk, page=1, page_size=10)
+    second_page = service.list_page_for_user(user_id=teacher.pk, page=2, page_size=10)
+    assert first_page.total == 11
+    assert first_page.unread_count == second_page.unread_count == 6
+    assert len(first_page.items) == 10
+    assert len(second_page.items) == 1
+    assert not second_page.items[0].is_read
+    rows = first_page.items + second_page.items
+    assert [str(row.uuid) for row in rows] == [item["uuid"] for item in inbox["items"]]
+    assert {row.message_code for row in rows} == {
+        PROJECT_CONTRIBUTOR_ADDED,
+        PROJECT_CONTRIBUTOR_REMOVED,
+    }
+    assert all(row.message_params["projectTitle"] for row in rows)
+    seeded_at = datetime.fromisoformat(inbox["seeded_at"])
+    assert [seeded_at - row.date_created for row in rows] == [
+        timedelta(seconds=30),
+        timedelta(minutes=1),
+        timedelta(minutes=59),
+        timedelta(hours=1),
+        timedelta(hours=9),
+        timedelta(days=1),
+        timedelta(days=2),
+        timedelta(weeks=1),
+        timedelta(weeks=2),
+        timedelta(weeks=52),
+        timedelta(weeks=104),
+    ]
+
+    read_inbox = assets["notification.all_read_inbox"]
+    legacy = Notification.objects.get(uuid=read_inbox["items"][0]["uuid"])
+    assert legacy.user.email == E2E_FIXTURE_COMMENTER_EMAIL
+    assert legacy.is_read and legacy.legacy_message
+    assert assets["notification.empty_inbox"]["items"] == []
+    assert not Notification.objects.filter(
+        user__email=E2E_FIXTURE_STUDENT_EMAIL
+    ).exists()
+
+    project = Project.objects.get(
+        uuid=assets["project.notification_membership"]["uuid"]
+    )
+    assert project.title == E2E_FIXTURE_NOTIFICATION_PROJECT_TITLE
+    assert project.owner.email == E2E_FIXTURE_EDITOR_EMAIL
+    assert not project.is_published
+    assert not TeamUser.objects.filter(team=project.team, user=teacher).exists()
+
+
+@pytest.mark.django_db
+def test_refresh_and_clear_notifications_preserve_nonfixture_rows():
+    manifest = generate_e2e_fixtures()
+    teacher = User.objects.get(email=E2E_FIXTURE_TEACHER_EMAIL)
+    other = Notification.objects.create(user=teacher, legacy_message="Keep this row")
+    original = manifest["assets"]["notification.teacher_inbox"]
+    row_ids = [item["uuid"] for item in original["items"]]
+    Notification.objects.filter(uuid__in=row_ids).update(is_read=True)
+    Notification.objects.get(uuid=row_ids[-1]).delete()
+
+    output = StringIO()
+    call_command("cf_seed_e2e_data", "--notifications-only", "--json", stdout=output)
+    refreshed = json.loads(output.getvalue())["assets"]["notification.teacher_inbox"]
+    assert [item["uuid"] for item in refreshed["items"]] == row_ids
+    assert Notification.objects.filter(uuid__in=row_ids, is_read=False).count() == 6
+    assert Notification.objects.filter(pk=other.pk, is_read=False).exists()
+    assert Project.objects.filter(uuid=manifest["project_uuid"]).exists()
+
+    clear_e2e_fixtures()
+    assert not Notification.objects.filter(uuid__in=row_ids).exists()
+    assert Notification.objects.filter(pk=other.pk, is_read=False).exists()
 
 
 @pytest.mark.django_db
@@ -242,7 +338,7 @@ def test_clear_then_seed_e2e_fixtures_replaces_existing_fixture_project():
         Project.objects.filter(
             title__startswith=E2E_FIXTURE_PROJECT_TITLE_PREFIX
         ).count()
-        == 3
+        == 4
         + len(E2E_FIXTURE_HOME_PROJECT_TITLES)
         + len(E2E_FIXTURE_FAVOURITE_PROJECT_TITLES)
         + 1

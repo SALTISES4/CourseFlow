@@ -34,6 +34,30 @@
       "provides": ["project-role:viewer", "account-role:student"]
     },
     {
+      "id": "notification.teacher_inbox",
+      "kind": "notification-inbox",
+      "builder": "seed_notification_inboxes",
+      "lifecycle": "refreshable-examples",
+      "purpose": "Two pages of project contributor notifications for the primary teacher.",
+      "provides": ["added-and-removed", "eleven-rows", "six-unread", "unread-on-page-two", "relative-ages"]
+    },
+    {
+      "id": "notification.all_read_inbox",
+      "kind": "notification-inbox",
+      "builder": "seed_notification_inboxes",
+      "lifecycle": "refreshable-examples",
+      "purpose": "Read legacy message for the commenter to verify a populated inbox with no unread badge.",
+      "provides": ["legacy-message", "no-unread"]
+    },
+    {
+      "id": "notification.empty_inbox",
+      "kind": "notification-inbox",
+      "builder": "seed_notification_inboxes",
+      "lifecycle": "seeded",
+      "purpose": "Empty inbox for the viewer on a fresh fixture database.",
+      "provides": ["no-rows", "no-unread"]
+    },
+    {
       "id": "project.primary",
       "kind": "project",
       "builder": "generate_e2e_fixtures",
@@ -48,6 +72,14 @@
       "lifecycle": "permissions-only",
       "purpose": "Private project outside the primary teacher's access scope.",
       "provides": ["access-denied"]
+    },
+    {
+      "id": "project.notification_membership",
+      "kind": "project",
+      "builder": "generate_e2e_fixtures",
+      "lifecycle": "lifecycle-fixture",
+      "purpose": "Private editor-owned project for manually adding and removing the teacher without changing the shared workflow projects.",
+      "provides": ["editor-owned", "teacher-initially-absent"]
     },
     {
       "id": "project.templates",

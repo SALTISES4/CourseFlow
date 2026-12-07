@@ -11,7 +11,11 @@ const notificationsFr = {
   loadFailed: 'Les notifications n’ont pas pu être chargées.',
   messageUnavailable: 'Cette notification n’est pas disponible.',
   messages: {
-    'project.shared': 'Le projet « {{projectTitle}} » a été partagé avec vous.'
+    'project.shared': 'Le projet « {{projectTitle}} » a été partagé avec vous.',
+    'project.contributor_added':
+      'Votre accès au projet « {{projectTitle}} » a été ajouté.',
+    'project.contributor_removed':
+      'Votre accès au projet « {{projectTitle}} » a été retiré.'
   }
 } as const satisfies LocaleResourceShape<typeof notifications>
 

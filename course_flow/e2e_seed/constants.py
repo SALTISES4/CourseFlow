@@ -20,6 +20,10 @@ E2E_FIXTURE_RESTRICTED_PROJECT_TITLE = (
 )
 E2E_FIXTURE_RESTRICTED_WORKFLOW_TITLE = "E2E Restricted Workflow"
 
+E2E_FIXTURE_NOTIFICATION_PROJECT_TITLE = (
+    f"{E2E_FIXTURE_PROJECT_TITLE_PREFIX} Notification Membership"
+)
+
 # Template project + workflow templates for cardTemplateChip e2e (FR-CARD-001/002).
 E2E_FIXTURE_TEMPLATE_PROJECT_TITLE = (
     f"{E2E_FIXTURE_PROJECT_TITLE_PREFIX} Workflow Templates"

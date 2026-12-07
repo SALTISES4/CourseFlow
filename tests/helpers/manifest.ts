@@ -31,6 +31,7 @@ export type ActorAssetId =
 export type ProjectAssetId =
   | 'project.primary'
   | 'project.restricted'
+  | 'project.notification_membership'
   | 'project.templates'
   | 'project.recent_collection'
   | 'project.favourite_collection'
@@ -45,7 +46,12 @@ export type WorkflowAssetId =
   | 'workflow.template_course'
   | 'workflow.template_program';
 
-export type SeedAssetId = ActorAssetId | ProjectAssetId | WorkflowAssetId;
+export type NotificationInboxAssetId =
+  | 'notification.teacher_inbox'
+  | 'notification.all_read_inbox'
+  | 'notification.empty_inbox';
+
+export type SeedAssetId = ActorAssetId | ProjectAssetId | WorkflowAssetId | NotificationInboxAssetId;
 
 export type ProjectEntry = {
   asset_id?: ProjectAssetId;
@@ -108,10 +114,25 @@ export type WorkflowAssetEntry = WorkflowEntry & {
   kind: 'workflow';
 };
 
+export type NotificationInboxAssetEntry = {
+  asset_id: NotificationInboxAssetId;
+  kind: 'notification-inbox';
+  recipient_email: string;
+  path: string;
+  seeded_at: string;
+  items: {
+    uuid: string;
+    message_code: string | null;
+    is_read: boolean;
+    date_created: string;
+  }[];
+};
+
 export type RuntimeSeedAsset =
   | ActorAssetEntry
   | ProjectAssetEntry
   | ProjectCollectionAssetEntry
+  | NotificationInboxAssetEntry
   | WorkflowAssetEntry;
 
 export type WorkflowManifest = {
