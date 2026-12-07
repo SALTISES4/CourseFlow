@@ -83,6 +83,10 @@ const commonFr = {
     hoursInvalid: 'Saisissez un nombre entier d’heures.',
     minutesInvalid: 'Saisissez un nombre de minutes entre 0 et 59.'
   },
+  credits: {
+    invalid:
+      'Saisissez une valeur de 0 à 99 999 999,99 avec au plus deux décimales.'
+  },
   errors: {
     unexpected: 'Une erreur est survenue. Veuillez réessayer.',
     requestFailed: 'La demande n’a pas pu être traitée.',

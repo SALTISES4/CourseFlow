@@ -17,6 +17,8 @@ from typing import Annotated, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from course_flow.application.credits import CreditAmount
+
 SNAPSHOT_KIND = "courseflow.project"
 SNAPSHOT_SCHEMA_VERSION = 2
 
@@ -85,7 +87,7 @@ class CourseMetaSnapshot(SnapshotModel):
     ponderation_theory_minutes: WholeHoursInMinutes | None = None
     ponderation_practice_minutes: WholeHoursInMinutes | None = None
     ponderation_individual_minutes: WholeHoursInMinutes | None = None
-    credits: Annotated[int | None, Field(ge=0)] = None
+    credits: CreditAmount | None = None
     specific_education: bool = False
     classification: Annotated[str, Field(max_length=255)] = ""
     code: Annotated[str, Field(max_length=255)] = ""
@@ -102,7 +104,7 @@ class ProgramMetaSnapshot(SnapshotModel):
     ponderation_theory_minutes: WholeHoursInMinutes | None = None
     ponderation_practice_minutes: WholeHoursInMinutes | None = None
     ponderation_individual_minutes: WholeHoursInMinutes | None = None
-    credits: Annotated[int | None, Field(ge=0)] = None
+    credits: CreditAmount | None = None
     classification_general_minutes: WholeHoursInMinutes | None = None
     classification_specific_minutes: WholeHoursInMinutes | None = None
 

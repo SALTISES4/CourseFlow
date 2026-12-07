@@ -1,0 +1,406 @@
+# Normalized requirements: in-app Notifications page
+# Source: phase-one Notifications brief and linked CourseFlow 2.0 Figma frames
+# ADR: tests/docs/requirements/adr_requirement_normalization_for_test_generation.md
+# Cross-references:
+# - tests/docs/requirements/features/navigation/top_navigation_requirements_v1.yaml FR-TOP-006 and FR-TOP-009 (unread badge and entry to the inbox)
+# - tests/docs/requirements/features/project/project_overview_requirements_v1.yaml FR-PROJ-OV-002 (adding, changing, and removing project contributors)
+# - tests/docs/requirements/features/user/profile_details_requirements_v1.yaml FR-PROFILE-DETAILS-003 (profile image and fallback avatar)
+# - tests/docs/requirements/features/user/profile_settings_requirements_v1.yaml (account first and last names)
+# - tests/docs/requirements/features/global/localization_requirements_v1.yaml FR-LOC-005 and FR-LOC-006 (formatting and localized notification messages)
+# - tests/docs/requirements/features/user/notifications_settings_requirements_v1.yaml FR-NOTIF-002 (optional product-update email preference)
+
+documentPreconditions:
+  - for inbox interactions, user is authenticated to CourseFlow and is within the main application shell
+  - inbox rows, unread counts, and actions are scoped to the authenticated recipient's account
+
+uiObjectDefinitions:
+  notificationsPage:
+    meaning: Notifications inbox page at route '/user/notifications'.
+  notificationsTitle:
+    meaning: Page heading labeled 'Notifications'.
+  notificationsLoadingState:
+    meaning: Loading indicator for the inbox.
+  notificationsErrorState:
+    meaning: Warning banner for a failure to load notifications.
+  notificationsEmptyStateMessage:
+    meaning: Informational banner for an empty inbox.
+  notificationsList:
+    meaning: List region containing the notifications displayed on the current page.
+  notificationListItem:
+    meaning: One row in notificationsList.
+  notificationListItemUserAvatar:
+    meaning: Avatar representing the user who performed the action that triggered the notification.
+  notificationListItemUserName:
+    meaning: Profile first and last name of the user who performed the action that triggered the notification.
+  notificationListItemRelativeTimestamp:
+    meaning: Label showing how long ago the notification was created.
+  notificationListItemContent:
+    meaning: Message explaining why the recipient received the notification.
+  notificationListItemUnreadDot:
+    meaning: Green dot at the leading edge of an unread row, before the avatar.
+  notificationRowActionTrigger:
+    meaning: Icon-only ellipsis control opening the actions menu for one notification.
+  notificationActionsMenu:
+    meaning: Menu of actions for the row whose notificationRowActionTrigger was clicked.
+  notificationMenuDeleteItem:
+    meaning: Menu item labeled 'Delete' in notificationActionsMenu.
+  markAllAsReadLink:
+    meaning: Link-style action labeled 'Mark all as read' above the list on the right.
+  notificationsPagination:
+    meaning: Pager for navigating the notifications list.
+  globalMessageSnackbar:
+    meaning: Canonical definition in tests/docs/requirements/features/global/card_content_requirements_v1.yaml.
+
+locatorMappings:
+  notificationsPage: "canonical_locators.yaml -> notificationsPage"
+  notificationsTitle: "canonical_locators.yaml -> notificationsTitle"
+  notificationsLoadingState: "canonical_locators.yaml -> notificationsLoadingState"
+  notificationsErrorState: "canonical_locators.yaml -> notificationsErrorState"
+  notificationsEmptyStateMessage: "canonical_locators.yaml -> notificationsEmptyStateMessage"
+  notificationsList: "canonical_locators.yaml -> notificationsList"
+  notificationListItem: "canonical_locators.yaml -> notificationListItem"
+  notificationListItemUserAvatar: "canonical_locators.yaml -> notificationListItemUserAvatar"
+  notificationListItemUserName: "canonical_locators.yaml -> notificationListItemUserName"
+  notificationListItemRelativeTimestamp: "canonical_locators.yaml -> notificationListItemRelativeTimestamp"
+  notificationListItemContent: "canonical_locators.yaml -> notificationListItemContent"
+  notificationListItemUnreadDot: "canonical_locators.yaml -> notificationListItemUnreadDot"
+  notificationRowActionTrigger: "canonical_locators.yaml -> notificationRowActionTrigger"
+  notificationActionsMenu: "canonical_locators.yaml -> notificationActionsMenu"
+  notificationMenuDeleteItem: "canonical_locators.yaml -> notificationMenuDeleteItem"
+  markAllAsReadLink: "canonical_locators.yaml -> markAllAsReadLink"
+  notificationsPagination: "canonical_locators.yaml -> notificationsPagination"
+  globalMessageSnackbar: "canonical_locators.yaml -> globalMessageSnackbar"
+
+requirements:
+  - id: FR-NPAGE-001
+    title: Notifications route and page states
+
+    designEvidence:
+      - FIGMA-NOTIFICATIONS-PAGE
+      - FIGMA-NOTIFICATIONS-EMPTY
+      - FIGMA-NOTIFICATIONS-ERROR
+
+    actors:
+      - user
+
+    uiObjects:
+      - notificationsPage
+      - notificationsTitle
+      - notificationsLoadingState
+      - notificationsErrorState
+      - notificationsEmptyStateMessage
+      - notificationsList
+
+    preconditions:
+      - documentPreconditions for inbox interactions hold
+
+    trigger:
+      - user opens '/user/notifications'
+
+    mainFlow:
+      - system shows notificationsPage with notificationsTitle
+      - during the initial load, system shows notificationsLoadingState
+      - when the load succeeds, system shows notificationsList for a populated inbox and notificationsEmptyStateMessage for an empty inbox
+      - when the initial load fails, system shows notificationsErrorState
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - notificationsTitle displays 'Notifications' in the populated, empty, and error states
+      - while the initial load is pending, notificationsLoadingState is visible and the empty message is hidden
+      - given the signed-in account has any notifications, notificationsList displays its rows and the empty and error banners are hidden
+      - given another account has notifications, those notifications are excluded from the signed-in account's inbox
+      - given the signed-in account has zero notifications, the informational banner displays 'You don’t have any notifications' and no rows or pager are visible
+      - given the initial load fails, the warning banner displays 'We have encountered an issue and are not able to display your notifications' and no rows or empty banner are visible
+
+    openQuestions: []
+
+  - id: FR-NPAGE-002
+    title: Notification row content, order, and read styling
+
+    designEvidence:
+      - FIGMA-NOTIFICATIONS-PAGE
+
+    actors:
+      - user
+
+    uiObjects:
+      - notificationsList
+      - notificationListItem
+      - notificationListItemUserAvatar
+      - notificationListItemUserName
+      - notificationListItemRelativeTimestamp
+      - notificationListItemContent
+      - notificationListItemUnreadDot
+      - notificationRowActionTrigger
+
+    preconditions:
+      - documentPreconditions for inbox interactions hold
+      - notificationsList is visible
+
+    trigger:
+      - system renders notificationsList
+
+    mainFlow:
+      - system shows one row per notification, ordered by creation time from newest to oldest
+      - each phase-one membership row shows the actor's avatar and display name, followed by a '•' separator and the relative timestamp, with notificationListItemContent below the name and timestamp
+      - system shows the ellipsis control at the right end of each row
+      - system renders the row's saved read state
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - read and unread rows are intermixed in newest-first order, and marking a row as read leaves its position unchanged
+      - a phase-one membership row displays the acting user's name and profile image, or the profile fallback avatar when the acting user has no profile image, per FR-PROFILE-DETAILS-003
+      - the row displays the timestamp per FR-NPAGE-008 after the actor name with a spaced '•' separator, and the notification message appears below
+      - an unread row has a light green background and a green dot to the left of its avatar
+      - a read row has a white background and no unread dot
+      - each row has an ellipsis control with an accessible name
+      - an existing notification without actor details remains readable and shows its available message and timestamp
+
+    openQuestions: []
+
+  - id: FR-NPAGE-003
+    title: Mark all notifications as read
+
+    designEvidence:
+      - FIGMA-NOTIFICATIONS-PAGE
+
+    actors:
+      - user
+
+    uiObjects:
+      - notificationsPage
+      - markAllAsReadLink
+      - notificationListItemUnreadDot
+      - globalMessageSnackbar
+
+    preconditions:
+      - documentPreconditions for inbox interactions hold
+      - inbox load has succeeded
+
+    trigger:
+      - user clicks markAllAsReadLink
+
+    mainFlow:
+      - if the recipient has any unread notifications, system shows markAllAsReadLink above the list on the right
+      - when user clicks markAllAsReadLink, system marks the recipient's existing unread notifications as read across all pages
+      - on success, system updates the row styling and unread badge per FR-TOP-006
+      - on failure, system shows localized error feedback and leaves the unread state available to retry
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - markAllAsReadLink is visible when any page contains unread notifications and is hidden when the unread count is zero
+      - given unread rows exist on multiple pages, clicking 'Mark all as read' clears their unread indicators, and the badge is hidden when the unread count reaches zero
+      - given the action succeeds, read state persists after reloading the inbox
+      - given the action fails, globalMessageSnackbar shows a localized error, the read states and unread count stay the same, and user can retry
+
+    openQuestions: []
+
+  - id: FR-NPAGE-004
+    title: Delete a notification from its row menu
+
+    designEvidence:
+      - FIGMA-NOTIFICATIONS-PAGE
+
+    actors:
+      - user
+
+    uiObjects:
+      - notificationsList
+      - notificationListItem
+      - notificationRowActionTrigger
+      - notificationActionsMenu
+      - notificationMenuDeleteItem
+      - globalMessageSnackbar
+
+    preconditions:
+      - documentPreconditions for inbox interactions hold
+      - the target notificationListItem is visible
+
+    trigger:
+      - user clicks notificationRowActionTrigger
+
+    mainFlow:
+      - system opens notificationActionsMenu for that row with 'Delete' as its only action
+      - when user clicks 'Delete' and the action succeeds, system removes that notification from the recipient's inbox
+      - on failure, system retains the row and shows localized error feedback
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - given a read or unread row, opening its ellipsis menu shows only 'Delete' and preserves the row's read state
+      - given deletion succeeds, only the selected notification is removed, and it remains absent after reloading the inbox
+      - deleting an unread notification reduces the unread count by one per FR-TOP-006, and deleting a read notification leaves the count unchanged
+      - deleting the final notification shows the empty state per FR-NPAGE-001
+      - given deletion fails, globalMessageSnackbar shows a localized error, the row and count are unchanged, and user can retry
+
+    openQuestions: []
+
+  - id: FR-NPAGE-005
+    title: Browse older notifications using the pager
+
+    designEvidence:
+      - FIGMA-NOTIFICATIONS-PAGE
+
+    actors:
+      - user
+
+    uiObjects:
+      - notificationsList
+      - notificationListItem
+      - notificationsPagination
+
+    preconditions:
+      - documentPreconditions for inbox interactions hold
+      - notificationsList is visible
+
+    trigger:
+      - user opens the inbox or selects a page in notificationsPagination
+
+    mainFlow:
+      - system displays the newest 10 notifications on the first page and exposes older notifications in groups of up to 10
+      - when more than one page exists, system shows the pager with the current page and first, previous, next, and last controls
+      - when deleting a row makes the current page unavailable and notifications remain, system shows the last available page
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - given 10 or fewer notifications, all notifications are visible and the pager is hidden
+      - given 11 notifications with distinct creation times, page one shows the newest 10, and page two shows only the oldest notification
+      - the pager lets the user reach the oldest notifications and return to the newest notifications in the order defined by FR-NPAGE-002
+      - given user deletes the only row on the last page and other notifications remain, system displays the new last page
+
+    openQuestions: []
+
+  - id: FR-NPAGE-006
+    title: Mark one notification as read by clicking its row
+
+    designEvidence:
+      - FIGMA-NOTIFICATIONS-PAGE
+
+    actors:
+      - user
+
+    uiObjects:
+      - notificationsPage
+      - notificationListItem
+      - notificationListItemUnreadDot
+      - notificationRowActionTrigger
+      - globalMessageSnackbar
+
+    preconditions:
+      - documentPreconditions for inbox interactions hold
+      - the target notificationListItem is visible
+
+    trigger:
+      - user clicks the row body outside notificationRowActionTrigger
+
+    mainFlow:
+      - when user clicks the body of an unread row, system marks that notification as read
+      - user remains on the Notifications page
+      - on success, system updates the row styling and unread badge per FR-TOP-006
+      - on failure, the row remains unread and system shows localized error feedback
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - clicking an unread row body clears its unread styling, reduces the count by one, and preserves the read state of the other rows
+      - clicking a read row again leaves the count unchanged
+      - clicking a row body leaves the current route at '/user/notifications'
+      - opening the inbox or browsing to a different page preserves the read state of its rows
+      - refreshing the inbox after a successful row click preserves the changed read state
+      - given the action fails, globalMessageSnackbar shows a localized error, the row stays unread, the count stays unchanged, and user can retry
+
+    openQuestions: []
+
+  - id: FR-NPAGE-007
+    title: Notify contributors when they are added to or removed from a project
+
+    designEvidence:
+      - FIGMA-NOTIFICATIONS-PAGE
+
+    actors:
+      - project owner or editor
+      - affected contributor
+
+    uiObjects:
+      - notificationListItem
+      - notificationListItemContent
+
+    preconditions:
+      - the initiating user's project contributor management permissions hold per FR-PROJ-OV-002
+
+    trigger:
+      - a project owner or editor successfully adds or removes a direct project contributor per FR-PROJ-OV-002
+
+    mainFlow:
+      - system creates one unread in-app notification for each contributor added or removed by the action
+      - each message identifies whether the recipient was added or removed and names the project
+      - notification text follows the recipient's current locale per FR-LOC-006
+      - the notification is available in the recipient's inbox even if the recipient was signed out when the event occurred
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - when a user is added to a project they receive one new unread notification with a message such as 'Has added you to Project X' and the acting user's identity
+      - when a contributor is removed from a project they receive one new unread notification with a message such as 'Has removed you from Project X' and the acting user's identity, even after losing access to that project
+      - given a successful batch add, each newly added contributor receives their own notification and unaffected users receive none
+      - changing an existing contributor's role, cancelling a change, or failing to apply a change creates no membership notification
+      - the notifications are delivered regardless of the recipient's optional product-update email preference
+
+    openQuestions: []
+
+  - id: FR-NPAGE-008
+    title: Display localized relative creation times
+
+    designEvidence:
+      - FIGMA-NOTIFICATIONS-PAGE
+
+    actors:
+      - user
+
+    uiObjects:
+      - notificationListItemRelativeTimestamp
+
+    preconditions:
+      - documentPreconditions for inbox interactions hold
+      - a notificationListItem is visible
+
+    trigger:
+      - system displays the notification creation time
+
+    mainFlow:
+      - system formats elapsed time from creation to the current time in the user's selected language per FR-LOC-005
+      - system shows 'Just now' for less than one minute and otherwise uses whole elapsed units with localized singular and plural forms
+      - system uses minutes from one minute, hours from one hour, days from 24 hours, weeks from seven days, and years from 52 weeks, with each display year representing 52 elapsed weeks
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - with a fixed current time and English selected, ages of 30 seconds, 1 minute, 59 minutes, and 1 hour show 'Just now', '1 minute ago', '59 minutes ago', and '1 hour ago', respectively
+      - with the same clock and locale, 23 hours and 59 minutes shows '23 hours ago', 24 hours shows '1 day ago', 7 days shows '1 week ago', and 52 weeks shows '1 year ago'
+      - ages of 2 days, 2 weeks, and 104 weeks show '2 days ago', '2 weeks ago', and '2 years ago', respectively
+      - switching the application language displays the relative time in the selected language
+
+    openQuestions: []
+
+designEvidenceLinkTable:
+  - key: FIGMA-NOTIFICATIONS-PAGE
+    hyperlink: https://www.figma.com/design/ibrUG0Rc5B2lpUW4Tflbum/CourseFlow-2.0?node-id=2295-5519
+  - key: FIGMA-NOTIFICATIONS-EMPTY
+    hyperlink: https://www.figma.com/design/ibrUG0Rc5B2lpUW4Tflbum/CourseFlow-2.0?node-id=6540-71425
+  - key: FIGMA-NOTIFICATIONS-ERROR
+    hyperlink: https://www.figma.com/design/ibrUG0Rc5B2lpUW4Tflbum/CourseFlow-2.0?node-id=6540-72022
+
+changelog:
+  - version: '1.2'
+    date: '2026-12-07'
+    changes:
+      - moved the Notifications page from deferred scope to the user domain and retained the existing page requirement IDs
+      - specified phase-one row actions, project membership events, localized relative timestamps, and the 10-row pager
+  - version: '1.1'
+    date: '2026-10-29'
+    changes:
+      - replaced initials-only notification avatars with saved profile image and fallback-avatar behavior

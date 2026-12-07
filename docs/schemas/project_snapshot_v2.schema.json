@@ -199,8 +199,10 @@
         "credits": {
           "anyOf": [
             {
+              "maximum": 99999999.99,
               "minimum": 0,
-              "type": "integer"
+              "multipleOf": 0.01,
+              "type": "number"
             },
             {
               "type": "null"
@@ -702,8 +704,10 @@
         "credits": {
           "anyOf": [
             {
+              "maximum": 99999999.99,
               "minimum": 0,
-              "type": "integer"
+              "multipleOf": 0.01,
+              "type": "number"
             },
             {
               "type": "null"

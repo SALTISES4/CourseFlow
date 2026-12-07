@@ -1,5 +1,5 @@
 # Normalized requirements: edit an existing workflowNode via workflowRightSidebarEditTab / workflowRightSidebarEditTabContent ('Workflow' view), including link-workflow dialog (course → activity, program → course)
-# Version: 1.3
+# Version: 1.4
 # Source: tests/docs/__ARCHIVE/functional-requirements.md (Nodes — Node Metadata; Node Actions — Link a Workflow)
 # Product decision: 2026-11-24 uses Figma-authoritative split Hours/Minutes controls for Time while retaining canonical integer minutes.
 # Product decision: 2026-11-26 uses one whole-number Hours input for node Ponderation, persists integer minutes divisible by 60, and uses the node Specific education boolean for automatic Classification bucketing.
@@ -528,6 +528,7 @@ requirements:
       - given parent workflow type is program and the workflowNode has a linked course workflow, workflowEditNodeFormTitleField is rendered read-only at the top and displays the linked course workflow's workflowTitle
       - given parent workflow type is program and the workflowNode has a linked course workflow, workflowEditNodeFormDescriptionField, workflowEditNodeFormTimeField, workflowEditNodeFormCreditsField, workflowEditNodeFormPonderationTheoryField, workflowEditNodeFormPonderationPracticeField, and workflowEditNodeFormPonderationIndividualField are read-only for every actor and mirror the linked course workflow's workflowMetadataFieldDescription, workflowMetadataFieldTime, workflowMetadataFieldCredits, workflowMetadataFieldTheoryTime, workflowMetadataFieldPracticalTime, and workflowMetadataFieldIndividualTime respectively; updates follow only when those metadata fields change on the linked course workflow
       - given the linked course Time is 3,060 minutes, its read-only workflowEditNodeFormTimeField displays Hours 51 and Minutes 0 per FR-WF-DURATION-003
+      - given the linked course has 0.25 credits, the read-only workflowEditNodeFormCreditsField displays 0.25
       - given a linked course Ponderation field is 3,060 minutes, its corresponding read-only workflowEditNodeForm Ponderation field displays 51 hours
       - given parent workflow type is program and the workflowNode has a linked course workflow, workflowEditNodeFormTagsAutocomplete is rendered as program-node-local metadata and remains editable for owner/editor (it is not forced to read-only by the linked workflow)
       - given parent workflow type is program and the workflowNode has a linked course workflow, workflowEditNodeFormSpecificEducationSwitch is rendered and editable for owner/editor
@@ -549,6 +550,7 @@ requirements:
 
     uiObjects:
       - workflowEditNodeForm
+      - workflowEditNodeFormCreditsField
 
     preconditions:
       - workflowEditNodeForm is rendered for a workflowNode
@@ -560,6 +562,7 @@ requirements:
     mainFlow:
       - system persists changes without an explicit save control on workflowEditNodeForm
       - workflowEditNodeFormTimeField persists its Hours and Minutes components as one logical duration only when both values satisfy FR-WF-DURATION-001; an invalid component is not auto-saved as a partial or replacement duration
+      - when editable on an unlinked program node, workflowEditNodeFormCreditsField accepts and auto-saves non-negative numbers with up to two decimal places
       - the three workflowEditNodeFormPonderation* fields persist only non-negative whole-hour values; the UI converts entered hours to minutes and every node write or import boundary rejects canonical minute values not divisible by 60
       - workflowEditNodeFormSpecificEducationSwitch is the program-node-local source used to route that node's exact Time minutes into the parent's General or Specific automatic Classification total; the legacy classification string has no role in this calculation
       - workflowEditNodeForm does not render any visible auto-save status indicator (e.g. 'Saving…' or 'Saved')
@@ -577,6 +580,8 @@ requirements:
       - given workflowEditNodeForm is open for a workflowNode and actor is owner or editor, when user modifies an editable field, then the change is persisted without an explicit save control click
       - given workflowEditNodeForm is open for a workflowNode and actor is owner or editor, when user modifies an editable field, workflowEditNodeForm does not show any visible auto-save status indicator
       - given owner or editor changes workflowEditNodeFormTimeField to Hours 51 and Minutes 0, the canonical value 3,060 minutes auto-saves and reopening the workflowNode displays Hours 51 and Minutes 0
+      - given owner or editor enters 0.25 in workflowEditNodeFormCreditsField on an unlinked program node, the value auto-saves and reopening the node displays 0.25
+      - given an unlinked program node has 0.25 saved in workflowEditNodeFormCreditsField, when owner or editor enters 0.125, the entry is invalid and the saved value remains 0.25
       - given owner or editor changes an editable Ponderation field to 51, the canonical value 3,060 minutes auto-saves and reopening the workflowNode displays 51
       - given a node Ponderation write or import contains 3,090 minutes, the boundary rejects it because the value is not divisible by 60
       - given owner or editor enters an invalid duration child value, no partial duration auto-save occurs and validation is shown per FR-WF-DURATION-001
@@ -910,6 +915,10 @@ designEvidenceLinkTable:
     hyperlink: https://www.figma.com/design/ibrUG0Rc5B2lpUW4Tflbum/CourseFlow-2.0?node-id=5677-55544&t=6weYZA8hUf6tm7DF-1
 
 changelog:
+  - version: '1.4'
+    date: '2026-12-07'
+    changes:
+      - COURSEFLOW-729 allows up to two decimal places for credits on unlinked program nodes and preserves fractional linked-course credits in the read-only field.
   - version: '1.3'
     date: '2026-11-26'
     changes:

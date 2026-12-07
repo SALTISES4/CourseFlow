@@ -367,6 +367,38 @@ test.describe('edit-node-fr-001-007', () => {
   });
 
   test.describe('Program unlinked field set (FR-WF-EN-005)', () => {
+    test('FR-WF-EN-007: program node saves fractional credits and skips over-precision', async ({
+      page,
+      workflow,
+    }) => {
+      const nodeUuid = await ensureProgramNodeAndOpenEditForm(page, workflow);
+      const credits = workflowEditNodeFormCreditsField(page);
+      const metaPath = `/api/node/${nodeUuid}/meta`;
+      const creditSaved = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'PATCH' &&
+          new URL(response.url()).pathname === metaPath &&
+          response.request().postDataJSON().credits === 0.25,
+      );
+      await credits.fill('0.25');
+      const creditResponse = await creditSaved;
+      expect(creditResponse.ok(), await creditResponse.text()).toBe(true);
+
+      await credits.fill('0.125');
+      await expect(credits).toHaveAttribute('aria-invalid', 'true');
+      const title = 'Updated program node';
+      const titleSaved = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'PATCH' &&
+          new URL(response.url()).pathname === metaPath &&
+          response.request().postDataJSON().title === title,
+      );
+      await workflowEditNodeFormTitleField(page).fill(title);
+      const response = await titleSaved;
+      expect(response.ok(), await response.text()).toBe(true);
+      expect((await response.json()).changes.nodes.updated[0].credits).toBe(0.25);
+    });
+
     test('FR-WF-EN-005: program workflowEditNodeForm shows program fields and Link a course', async ({
       page,
       workflow,

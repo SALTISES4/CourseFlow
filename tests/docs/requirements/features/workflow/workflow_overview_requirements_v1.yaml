@@ -1,5 +1,5 @@
 # Normalized requirements: workflow 'Overview' view metadata (activity, course, program)
-# Version: 1.5
+# Version: 1.6
 # Source: tests/docs/__ARCHIVE/functional-requirements.md (Workflow Metadata + Views/Overview sections)
 # Product decision: 2026-11-24 uses Figma-authoritative split Hours/Minutes controls for Time while retaining canonical integer minutes.
 # Product decision: 2026-11-26 uses one whole-number Hours input for Ponderation and Classification, stores its value as integer minutes divisible by 60, and rounds automatic Classification minutes only for presentation.
@@ -386,7 +386,7 @@ requirements:
     openQuestions: []
 
   - id: FR-WF-OV-005
-    title: Course and program credits number field; program auto-calculation switch
+    title: Decimal credits on Course and Program Overview with program auto-calculation
 
     designEvidence:
       - FIGMA-WF-OV-COURSE-OWNER-EDITOR
@@ -416,10 +416,10 @@ requirements:
 
     mainFlow:
       - on course workflows, workflowOverviewView shows workflowMetadataFieldCredits as a number field; there is no option to calculate credits automatically on courses; owner and editor can edit workflowMetadataFieldCredits
-      - workflowMetadataFieldCredits accepts and displays whole numbers only (no fractional credits), whether entered manually on courses or shown as calculated on programs when auto-calculate is ON
+      - when editable, workflowMetadataFieldCredits accepts and persists non-negative numbers with up to two decimal places on course and program workflows
       - on program workflows, workflowOverviewView shows workflowMetadataSwitchCalculateCreditsAutomatically and workflowMetadataFieldCredits
       - on program workflows, when workflowMetadataSwitchCalculateCreditsAutomatically is OFF, workflowMetadataFieldCredits is editable for owner or editor
-      - on program workflows, when workflowMetadataSwitchCalculateCreditsAutomatically is ON, workflowMetadataFieldCredits is read-only and its displayed value equals the arithmetic sum of workflowEditNodeFormCreditsField values across all workflowNodes in the current program workflow; for each workflowNode, the summed value is workflowEditNodeFormCreditsField when the node has no linked workflow, or the linked course workflow's workflowMetadataFieldCredits (mirrored into workflowEditNodeFormCreditsField per tests/docs/requirements/features/workflow/workflow_edit_node_requirements_v1.yaml FR-WF-EN-006) when the node has a linked course workflow; nodes with empty or unset workflowEditNodeFormCreditsField contribute zero to the sum; the displayed sum is a whole number per the existing whole-number rule
+      - on program workflows, when workflowMetadataSwitchCalculateCreditsAutomatically is ON, workflowMetadataFieldCredits is read-only and displays the exact sum of credits across all workflowNodes in the program, including fractional contributions. Each unlinked node contributes its own workflowEditNodeFormCreditsField value. Each linked node contributes the linked course workflow's workflowMetadataFieldCredits value per FR-WF-EN-006. Unset credits contribute zero.
       - when workflowMetadataSwitchCalculateCreditsAutomatically is ON and a qualifying trigger occurs while workflowOverviewView is visible, workflowMetadataFieldCredits updates immediately to the recomputed sum (no separate save step for the displayed calculated value)
       - when workflowMetadataSwitchCalculateCreditsAutomatically is ON and a qualifying trigger occurs on the Workflow sub-view while Overview is not visible, workflowMetadataFieldCredits shows the current calculated value when the actor opens Overview per FR-WF-OV-010
       - viewer, commenter, or user cannot edit workflowMetadataFieldCredits; on program workflows they cannot edit workflowMetadataSwitchCalculateCreditsAutomatically
@@ -447,8 +447,9 @@ requirements:
       - given workflow type is program and workflowMetadataSwitchCalculateCreditsAutomatically is ON, workflowMetadataFieldCredits is read-only and equals the sum of workflowEditNodeFormCreditsField values across all program workflowNodes (or mirrored linked-course workflowMetadataFieldCredits per tests/docs/requirements/features/workflow/workflow_edit_node_requirements_v1.yaml FR-WF-EN-006 when a node has a linked course)
       - given viewer, commenter, or user, workflowMetadataFieldCredits is read-only on course and program workflows
       - given viewer, commenter, or user on a program workflow, workflowMetadataSwitchCalculateCreditsAutomatically is read-only
-      - given workflowMetadataFieldCredits is shown, its value is a whole number (integer) for manual entry on courses and for displayed calculated values on programs
-      - given workflow type is program, workflowMetadataSwitchCalculateCreditsAutomatically is ON, workflowNode N1 has workflowEditNodeFormCreditsField 3 and workflowNode N2 has workflowEditNodeFormCreditsField 5 (local values on non-linked nodes, or mirrored linked-course workflowMetadataFieldCredits per FR-WF-EN-006), workflowMetadataFieldCredits displays 8
+      - given workflowMetadataFieldCredits is editable on a course or on a program with workflowMetadataSwitchCalculateCreditsAutomatically OFF, when owner or editor enters 0.25 and the value is saved, reopening Overview displays 0.25
+      - given workflowMetadataFieldCredits is editable and its saved value is 0.25, when owner or editor enters 0.125, the entry is invalid and the saved value remains 0.25
+      - given workflow type is program, workflowMetadataSwitchCalculateCreditsAutomatically is ON, an unlinked node contributes 0.25 and a linked course contributes 1.50 per FR-WF-EN-006, workflowMetadataFieldCredits displays 1.75
       - given workflow type is program, workflowMetadataSwitchCalculateCreditsAutomatically is ON, and owner edits workflowEditNodeFormCreditsField on a non-linked program workflowNode on the Workflow sub-view, when owner selects Overview on workflowViewTabSelector per FR-WF-HEADER-001, workflowMetadataFieldCredits reflects the new sum per FR-WF-OV-010
       - given workflow type is program, workflowMetadataSwitchCalculateCreditsAutomatically is ON, and a program workflowNode is linked to a course whose workflowMetadataFieldCredits is 4 per FR-WF-EN-006, that node's workflowEditNodeFormCreditsField mirrors 4 and contributes 4 to workflowMetadataFieldCredits until the link is removed per FR-WF-EN-011 or the linked course workflowMetadataFieldCredits changes
 
@@ -766,6 +767,10 @@ designEvidenceLinkTable:
     hyperlink: https://www.figma.com/design/ibrUG0Rc5B2lpUW4Tflbum/CourseFlow-2.0?node-id=5671-108844&t=6weYZA8hUf6tm7DF-1
 
 changelog:
+  - version: '1.6'
+    date: '2026-12-07'
+    changes:
+      - COURSEFLOW-729 allows up to two decimal places for manual Course and Program Overview credits and preserves fractional contributions in program totals.
   - version: '1.5'
     date: '2026-11-27'
     changes:

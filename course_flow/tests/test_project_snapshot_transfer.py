@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -128,6 +129,19 @@ def test_snapshot_rejects_ponderation_minute_remainders():
 def test_snapshot_rejects_classification_minute_remainders():
     with pytest.raises(ValidationError, match="multiple of 60"):
         ProgramMetaSnapshot(classification_general_minutes=90)
+
+
+@pytest.mark.parametrize("metadata_type", [CourseMetaSnapshot, ProgramMetaSnapshot])
+def test_snapshot_credits_preserve_fractional_and_legacy_numeric_values(metadata_type):
+    legacy = metadata_type.model_validate_json('{"credits":4}')
+    assert type(legacy.model_dump(mode="json")["credits"]) is int
+
+    fractional = metadata_type.model_validate_json('{"credits":0.25}')
+    assert fractional.credits == Decimal("0.25")
+    assert json.loads(fractional.model_dump_json())["credits"] == 0.25
+
+    with pytest.raises(ValidationError, match="no more than 2 decimal places"):
+        metadata_type(credits=Decimal("0.125"))
 
 
 @pytest.mark.django_db

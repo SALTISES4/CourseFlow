@@ -331,7 +331,7 @@ test.describe('workflow-overview-fr-001-007', () => {
       });
     }
 
-    test('FR-WF-OV-005: program credits switch controls the whole-number field', async ({
+    test('FR-WF-OV-005: program credits switch controls whether the field is editable', async ({
       page,
     }) => {
       const automaticSwitch = workflowMetadataSwitchCalculateCreditsAutomatically(page);
@@ -339,13 +339,40 @@ test.describe('workflow-overview-fr-001-007', () => {
       try {
         await setWorkflowOverviewSwitch(page, automaticSwitch, false);
         await expect(credits).toBeEnabled();
-        await expect(credits).toHaveAttribute('step', '1');
 
         await setWorkflowOverviewSwitch(page, automaticSwitch, true);
         await expect(credits).toBeDisabled();
       } finally {
         await setWorkflowOverviewSwitch(page, automaticSwitch, false);
       }
+    });
+
+    test('FR-WF-OV-005: Program Overview saves credits up to two decimal places', async ({
+      page,
+      workflow,
+    }) => {
+      const program = workflow.workflowByType('program');
+      await setWorkflowOverviewSwitch(
+        page,
+        workflowMetadataSwitchCalculateCreditsAutomatically(page),
+        false,
+      );
+      const credits = workflowMetadataFieldCredits(page);
+      await credits.fill('0.25');
+      const saved = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'PATCH' &&
+          new URL(response.url()).pathname === `/api/workflow/${program.workflow_uuid}`,
+      );
+      await credits.press('Tab');
+      const response = await saved;
+      expect(response.ok(), await response.text()).toBe(true);
+
+      await credits.fill('0.125');
+      await credits.press('Tab');
+      await expect(credits).toHaveAttribute('aria-invalid', 'true');
+      await page.reload();
+      await expect(credits).toHaveValue('0.25');
     });
 
     test('FR-WF-OV-006: program classification switch controls General and Specific time', async ({

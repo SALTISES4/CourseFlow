@@ -1,8 +1,8 @@
 # Normalized requirements: global top navigation (application shell)
-# Source: application code (no separate Google Doc for this run)
+# Source: application code, phase-one Notifications brief, and CourseFlow 2.0 Figma frames
 # ADR: tests/docs/requirements/adr_requirement_normalization_for_test_generation.md
 # Cross-reference: tests/docs/requirements/features/workflow/workflow_header_requirements_v1.yaml (workflow-route access preconditions for FR-TOP-005); tests/docs/requirements/features/project/project_header_requirements_v1.yaml (projectTitle); tests/docs/requirements/features/global/workspace_access_requirements_v1.yaml FR-WS-ACCESS-002 (denied workflow access — workflow-context top bar chrome including returnLinksRegion not rendered); tests/docs/requirements/features/user/notifications_settings_requirements_v1.yaml (notifications settings page per accountMenuItemNotificationsSettings in FR-TOP-003); tests/docs/requirements/features/project/project_create_form_requirements_v1.yaml (createProjectDialog per FR-TOP-002); tests/docs/requirements/features/workflow/workflow_create_stepped_form_requirements_v1.yaml (createWorkflowDialog per FR-TOP-002); tests/docs/requirements/features/auth/password_reset_requirements_v1.yaml (passwordResetPage per FR-TOP-003)
-# Deferred (not in current test-generation scope): tests/docs/requirements/features/deferred/top_navigation_notifications_dropdown_requirements_v1.yaml (FR-TOP-004, FR-TOP-006, FR-TOP-008)
+# Notifications inbox: tests/docs/requirements/features/user/notifications_page_requirements_v1.yaml (route, list, and unread state changes)
 
 documentPreconditions:
   - user is authenticated to CourseFlow
@@ -31,6 +31,12 @@ uiObjectDefinitions:
     meaning: Canonical definition in tests/docs/requirements/features/workflow/workflow_create_stepped_form_requirements_v1.yaml.
   accountMenuTrigger:
     meaning: Icon button in topNavigationBar for accountMenuDropdown.
+  notificationsPageLink:
+    meaning: Bell icon link in topNavigationBar to the Notifications page.
+  notificationsUnreadBadge:
+    meaning: Numeric unread-count badge on notificationsPageLink.
+  notificationsPage:
+    meaning: Canonical definition in tests/docs/requirements/features/user/notifications_page_requirements_v1.yaml.
   accountMenuDropdown:
     meaning: Dropdown in topNavigationBar listing account menu rows.
   accountMenuItemProfile:
@@ -52,6 +58,9 @@ locatorMappings:
   topNavigationBar: "canonical_locators.yaml -> topNavigationBar"
   addMenuTrigger: "canonical_locators.yaml -> addMenuTrigger"
   accountMenuTrigger: "canonical_locators.yaml -> accountMenuTrigger"
+  notificationsPageLink: "canonical_locators.yaml -> notificationsPageLink"
+  notificationsUnreadBadge: "canonical_locators.yaml -> notificationsUnreadBadge"
+  notificationsPage: "canonical_locators.yaml -> notificationsPage"
   returnLinksRegion: "canonical_locators.yaml -> returnLinksRegion"
   backToProjectLink: "canonical_locators.yaml -> backToProjectLink"
   addMenuDropdown: "canonical_locators.yaml -> addMenuDropdown"
@@ -243,10 +252,90 @@ requirements:
 
     openQuestions: []
 
+  - id: FR-TOP-006
+    title: Notifications bell placement and unread badge
+
+    designEvidence:
+      - FIGMA-TOP-DEFAULT
+      - FIGMA-TOP-NOTIF-BADGE
+
+    actors:
+      - user
+
+    uiObjects:
+      - topNavigationBar
+      - addMenuTrigger
+      - notificationsPageLink
+      - notificationsUnreadBadge
+      - accountMenuTrigger
+
+    preconditions:
+      - documentPreconditions for this file hold
+
+    trigger:
+      - system renders the top bar or receives an updated unread count
+
+    mainFlow:
+      - topNavigationBar shows the Notifications bell between Add and Profile
+      - system shows a badge when the signed-in user's unread count is greater than zero
+      - the count includes all unread notifications for the account across all inbox pages
+      - system updates the badge after successful read and delete actions and when it retrieves a fresh unread count
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - given any inbox state, the Notifications bell is visible between addMenuTrigger and accountMenuTrigger with accessible name 'Notifications'
+      - given zero unread notifications or the count is unavailable, the bell is visible and the badge is hidden
+      - given unread notifications span multiple inbox pages, the badge displays their total count
+      - given the user marks a notification as read or deletes an unread notification, the badge decreases by one while a positive count remains
+      - given the unread total reaches zero after a successful change, the badge disappears and the bell remains visible
+
+    openQuestions: []
+
+  - id: FR-TOP-009
+    title: Open the Notifications page from the bell
+
+    designEvidence:
+      - FIGMA-TOP-DEFAULT
+      - FIGMA-TOP-NOTIF-BADGE
+
+    actors:
+      - user
+
+    uiObjects:
+      - notificationsPageLink
+      - notificationsPage
+
+    preconditions:
+      - documentPreconditions for this file hold
+
+    trigger:
+      - user clicks notificationsPageLink
+
+    mainFlow:
+      - application opens notificationsPage directly
+
+    roleBehavior: {}
+
+    acceptanceCriteria:
+      - clicking the bell opens '/user/notifications' directly with or without an unread badge
+      - clicking the bell opens the page without a preview dropdown or a 'See all' step
+
+    openQuestions: []
+
 designEvidenceLinkTable:
   - key: FIGMA-TOP-DEFAULT
     hyperlink: https://www.figma.com/design/ibrUG0Rc5B2lpUW4Tflbum/CourseFlow-2.0?node-id=608-4760&t=lsKQpS4Jq8MOZwMT-1
+  - key: FIGMA-TOP-NOTIF-BADGE
+    hyperlink: https://www.figma.com/design/ibrUG0Rc5B2lpUW4Tflbum/CourseFlow-2.0?node-id=608-4559
   - key: FIGMA-TOP-ADD-OPEN
     hyperlink: https://www.figma.com/design/ibrUG0Rc5B2lpUW4Tflbum/CourseFlow-2.0?node-id=2374-195801&t=lsKQpS4Jq8MOZwMT-1
   - key: FIGMA-TOP-PROFILE-OPEN
     hyperlink: https://www.figma.com/design/ibrUG0Rc5B2lpUW4Tflbum/CourseFlow-2.0?node-id=2374-90663&t=lsKQpS4Jq8MOZwMT-1
+
+changelog:
+  - version: '1.1'
+    date: '2026-12-07'
+    changes:
+      - moved FR-TOP-006 into the top navigation spec and added direct inbox navigation in FR-TOP-009
+      - retired the preview dropdown requirements FR-TOP-004 and FR-TOP-008

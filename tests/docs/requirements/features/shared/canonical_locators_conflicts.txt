@@ -228,12 +228,6 @@ templatesToggle (same rank, first file wins)
   dropped: [unresolved] None
            from tests/docs/requirements/features/library/library_page_requirements_v1.yaml
 
-topNavigationBar (higher confidence or non-null)
-  kept: [confirmed] '[data-test-id="top-bar"]'
-        from tests/docs/requirements/features/navigation/top_navigation_requirements_v1.yaml
-  dropped: [confirmed] None
-           from tests/docs/requirements/features/deferred/top_navigation_notifications_dropdown_requirements_v1.yaml
-
 typeFilter (same rank, first file wins)
   kept: [inferred] "{exploreFilterToolbar} single-select filter showing label 'Type' or committed type label 'Projects' or 'Workflows'"
         from tests/docs/requirements/features/library/explore_page_requirements_v1.yaml

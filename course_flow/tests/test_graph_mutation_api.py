@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -574,6 +575,37 @@ def test_patch_program_course_node_meta_persists_local_fields(client: Client, us
     assert node.coursemeta.time_required_minutes == 210
     assert node.coursemeta.credits == 4
     assert node.coursemeta.specific_education is True
+
+
+@pytest.mark.django_db
+def test_program_course_node_credits_round_trip_and_reject_extra_precision(
+    client: Client, user
+):
+    raw = _issue_token_for(user)
+    graph_uuid = _create_graph(client, raw, workflow_type="program")
+    section, channel, workflow = _section_and_channel(graph_uuid)
+    node = create_grid_node(
+        section=section, channel=channel, workflow=workflow, section_row=0
+    )
+    headers = _auth_header(raw)
+    path = f"/api/node/{node.uuid}/meta"
+
+    saved = client.patch(
+        path, data={"credits": 0.25}, content_type="application/json", **headers
+    )
+    assert saved.status_code == 200, saved.content
+    assert saved.json()["changes"]["nodes"]["updated"][0]["credits"] == 0.25
+
+    rejected = client.patch(
+        path, data={"credits": 0.125}, content_type="application/json", **headers
+    )
+    assert rejected.status_code == 422, rejected.content
+
+    view = client.get(f"/api/graph/{workflow.uuid}/view", **headers)
+    assert view.status_code == 200, view.content
+    assert view.json()["nodes"][0]["credits"] == 0.25
+    node.coursemeta.refresh_from_db()
+    assert node.coursemeta.credits == Decimal("0.25")
 
 
 @pytest.mark.django_db

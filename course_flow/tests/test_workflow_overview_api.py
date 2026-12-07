@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -177,18 +178,58 @@ def test_program_overview_metadata_persists_each_program_section():
 
 
 @pytest.mark.django_db
-def test_overview_credits_reject_fractional_values():
+@pytest.mark.parametrize("workflow_type", [WorkflowType.COURSE, WorkflowType.PROGRAM])
+def test_overview_credits_round_trip_fractional_values(workflow_type: WorkflowType):
     owner = _user("credits-overview@example.com")
-    workflow = _workflow(owner, WorkflowType.COURSE)
+    workflow = _workflow(owner, workflow_type)
+    client = Client()
+    headers = _auth(owner)
+    path = f"/api/workflow/{workflow.uuid}"
 
-    response = Client().patch(
-        f"/api/workflow/{workflow.uuid}",
-        data={"overviewMetadata": {"credits": 1.5}},
+    response = client.patch(
+        path,
+        data={"overviewMetadata": {"credits": 0.25}},
         content_type="application/json",
-        **_auth(owner),
+        **headers,
     )
 
-    assert response.status_code == 422
+    assert response.status_code == 200, response.content
+    assert response.json()["item"]["overviewMetadata"]["credits"] == 0.25
+
+    persisted = client.get(path, **headers)
+    assert persisted.status_code == 200, persisted.content
+    assert persisted.json()["item"]["overviewMetadata"]["credits"] == 0.25
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("workflow_type", [WorkflowType.COURSE, WorkflowType.PROGRAM])
+def test_overview_rejects_credits_with_more_than_two_decimal_places(
+    workflow_type: WorkflowType,
+):
+    owner = _user("credits-precision-overview@example.com")
+    workflow = _workflow(owner, workflow_type)
+    client = Client()
+    headers = _auth(owner)
+    path = f"/api/workflow/{workflow.uuid}"
+    initial = client.patch(
+        path,
+        data={"overviewMetadata": {"credits": 0.25}},
+        content_type="application/json",
+        **headers,
+    )
+    assert initial.status_code == 200, initial.content
+
+    rejected = client.patch(
+        path,
+        data={"overviewMetadata": {"credits": 0.125}},
+        content_type="application/json",
+        **headers,
+    )
+
+    assert rejected.status_code == 422, rejected.content
+    persisted = client.get(path, **headers)
+    assert persisted.status_code == 200, persisted.content
+    assert persisted.json()["item"]["overviewMetadata"]["credits"] == 0.25
 
 
 @pytest.mark.django_db
@@ -239,7 +280,13 @@ def test_automatic_time_is_derived_from_current_node_values():
 
 
 @pytest.mark.django_db
-def test_program_automatic_fields_use_local_and_linked_course_metadata():
+@pytest.mark.parametrize(
+    ("local_credits", "linked_credits", "total_credits"),
+    [("0.25", "1.50", 1.75), ("0.10", "0.20", 0.30)],
+)
+def test_program_automatic_fields_use_local_and_linked_course_metadata(
+    local_credits: str, linked_credits: str, total_credits: float
+):
     owner = _user("program-rollup@example.com")
     program = _workflow(owner, WorkflowType.PROGRAM)
     local_node = _node(program, NodeType.COURSE, 0)
@@ -249,7 +296,7 @@ def test_program_automatic_fields_use_local_and_linked_course_metadata():
     linked_node.save(update_fields=["linked_workflow"])
 
     local_node.coursemeta.time_required_minutes = 90
-    local_node.coursemeta.credits = 3
+    local_node.coursemeta.credits = Decimal(local_credits)
     local_node.coursemeta.ponderation_theory_minutes = 60
     local_node.coursemeta.ponderation_practice_minutes = 120
     local_node.coursemeta.ponderation_individual_minutes = 180
@@ -259,10 +306,11 @@ def test_program_automatic_fields_use_local_and_linked_course_metadata():
 
     linked_node.coursemeta.specific_education = False
     linked_node.coursemeta.classification = "specific education"
+    linked_node.coursemeta.credits = Decimal("4.75")
     linked_node.coursemeta.save()
 
     linked_course.coursemeta.time_required_minutes = 240
-    linked_course.coursemeta.credits = 5
+    linked_course.coursemeta.credits = Decimal(linked_credits)
     linked_course.coursemeta.ponderation_theory_minutes = 120
     linked_course.coursemeta.ponderation_practice_minutes = 60
     linked_course.coursemeta.ponderation_individual_minutes = 60
@@ -281,7 +329,7 @@ def test_program_automatic_fields_use_local_and_linked_course_metadata():
     assert response.status_code == 200, response.content
     metadata = response.json()["item"]["overviewMetadata"]
     assert metadata["timeMinutes"] == 330
-    assert metadata["credits"] == 8
+    assert metadata["credits"] == total_credits
     assert metadata["theoryTimeMinutes"] == 180
     assert metadata["practicalTimeMinutes"] == 180
     assert metadata["individualTimeMinutes"] == 240

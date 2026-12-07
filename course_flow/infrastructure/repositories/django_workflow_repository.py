@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -107,8 +108,8 @@ def _overview_metadata(
                     workflow, key, calculated_workflow_ids
                 )
         if result["calculate_credits_automatically"]:
-            result["credits"] = int(
-                _sum_effective_node_value(workflow, "credits", calculated_workflow_ids)
+            result["credits"] = _sum_effective_node_value(
+                workflow, "credits", calculated_workflow_ids
             )
         if result["calculate_classification_automatically"]:
             general_time_minutes = 0
@@ -185,9 +186,9 @@ def _effective_node_values(workflow: Workflow, calculated_workflow_ids: set[int]
 
 def _sum_effective_node_value(
     workflow: Workflow, key: str, calculated_workflow_ids: set[int]
-) -> int:
+) -> int | Decimal:
     return sum(
-        int(values.get(key) or 0)
+        values.get(key) or 0
         for values, _is_specific in _effective_node_values(
             workflow, calculated_workflow_ids
         )

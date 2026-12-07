@@ -3,6 +3,7 @@
 # Source: tests/docs/__ARCHIVE/functional-requirements.md (Project section: Contributors, Tags, Published Projects, Overview)
 # ADR: tests/docs/requirements/adr_requirement_normalization_for_test_generation.md
 # Cross-reference: tests/docs/requirements/features/library/explore_page_requirements_v1.yaml (published project visibility in Explore); tests/docs/requirements/features/shared/context_action_bar_requirements_v1.yaml (contextActionBarAddContributorsButton on project routes—FR-CAB-002; distinct from projectMetadataAddContributorsButton here; both show addContributorsDialog); tests/docs/requirements/features/project/project_header_requirements_v1.yaml (project top section: title, favourite toggle, and tab selector across project sub-views); tests/docs/requirements/features/project/project_edit_form_requirements_v1.yaml (project description update path via editProjectDialog, FR-PROJ-FORM-003); tests/docs/requirements/features/shared/card_content_requirements_v1.yaml (globalMessageSnackbar canonical uiObject); tests/docs/requirements/features/shared/workspace_access_requirements_v1.yaml (denied access when documentPreconditions fail—FR-WS-ACCESS-001; mid-session unpublish revocation for published-access—FR-WS-ACCESS-003; mid-session contributor removal—FR-WS-ACCESS-004)
+# In-app notifications: tests/docs/requirements/features/user/notifications_page_requirements_v1.yaml FR-NPAGE-007 (successful project contributor adds and removals).
 
 documentPreconditions:
   - user is authenticated to CourseFlow

@@ -3,6 +3,7 @@ import type {
   WorkflowOverviewMetadataOut
 } from '@cf/api/gen/types.gen'
 import { WorkflowType } from '@cf/api/gen/types.gen'
+import CreditsField, { parseCredits } from '@cfComponents/CreditsField'
 import DurationHoursMinutesFields from '@cfComponents/DurationHoursMinutesFields'
 import WholeHoursField from '@cfComponents/WholeHoursField'
 import Alert from '@mui/material/Alert'
@@ -26,12 +27,6 @@ type Props = {
   onSave: (updates: WorkflowOverviewMetadataIn) => Promise<void>
 }
 
-const numericValue = (value: string): number | null =>
-  value.trim() === '' ? null : Number(value)
-
-const fieldValue = (value: number | null | undefined): string | number =>
-  value ?? ''
-
 const MetadataFields = ({
   workflowType,
   metadata,
@@ -41,18 +36,19 @@ const MetadataFields = ({
 }: Props) => {
   const { t } = useTranslation('workflow')
   const [values, setValues] = useState(metadata)
+  const [creditsDraft, setCreditsDraft] = useState<string | number | null>(
+    metadata.credits ?? null
+  )
 
-  useEffect(() => setValues(metadata), [metadata])
+  useEffect(() => {
+    setValues(metadata)
+    setCreditsDraft(metadata.credits ?? null)
+  }, [metadata])
 
   const setValue = <K extends keyof WorkflowOverviewMetadataOut>(
     key: K,
     value: WorkflowOverviewMetadataOut[K]
   ) => setValues((current) => ({ ...current, [key]: value }))
-
-  const saveField = (key: MetadataKey) => {
-    const value = values[key]
-    void onSave({ [key]: value ?? null })
-  }
 
   const toggle =
     (key: MetadataKey) =>
@@ -60,32 +56,6 @@ const MetadataFields = ({
       setValue(key, checked)
       void onSave({ [key]: checked })
     }
-
-  const numericField = ({
-    label,
-    key,
-    disabled = false,
-    integer = false,
-    fullWidth = false
-  }: {
-    label: string
-    key: MetadataKey
-    disabled: boolean
-    integer: boolean
-    fullWidth?: boolean
-  }) => (
-    <TextField
-      label={label}
-      type="number"
-      size="small"
-      fullWidth={fullWidth}
-      value={fieldValue(values[key] as number | null | undefined)}
-      disabled={!canEdit || disabled || isSaving}
-      inputProps={{ min: 0, step: integer ? 1 : 'any' }}
-      onChange={(event) => setValue(key, numericValue(event.target.value))}
-      onBlur={() => saveField(key)}
-    />
-  )
 
   const wholeHoursField = (
     label: string,
@@ -171,12 +141,21 @@ const MetadataFields = ({
             <SC.InfoBlockTitle>{t('metadata.credits')}</SC.InfoBlockTitle>
             <SC.InfoBlockContent>
               <Stack direction="row" spacing={2}>
-                {numericField({
-                  label: t('metadata.credits'),
-                  key: 'credits',
-                  disabled: creditsAutomatic,
-                  integer: false
-                })}
+                <CreditsField
+                  label={t('metadata.credits')}
+                  value={creditsDraft}
+                  disabled={!canEdit || creditsAutomatic || isSaving}
+                  onChange={setCreditsDraft}
+                  onBlur={() => {
+                    const credits = parseCredits(creditsDraft)
+                    if (
+                      credits !== undefined &&
+                      credits !== (metadata.credits ?? null)
+                    ) {
+                      void onSave({ credits })
+                    }
+                  }}
+                />
                 {isProgram && (
                   <FormControlLabel
                     label={t('metadata.calculateCredits')}
@@ -312,7 +291,7 @@ const MetadataFields = ({
                 value={values.code ?? ''}
                 disabled={!canEdit || isSaving}
                 onChange={(event) => setValue('code', event.target.value)}
-                onBlur={() => saveField('code')}
+                onBlur={() => void onSave({ code: values.code })}
               />
             </SC.InfoBlockContent>
           </SC.InfoBlock>

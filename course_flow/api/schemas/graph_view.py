@@ -15,6 +15,7 @@ from course_flow.api.common.schemas import CamelSchema
 from course_flow.api.schemas.permissions import PermissionContextOut
 from course_flow.api.schemas.project_subresources import TagListItemOut
 from course_flow.api.schemas.workflows import LinkedWorkflowOut
+from course_flow.application.credits import CreditNumber
 from course_flow.core.enum import ContextClassification, TaskClassification
 
 
@@ -82,7 +83,7 @@ class NodeGraphOut(CamelSchema):
     ponderation_theory_minutes: int | None = None
     ponderation_practice_minutes: int | None = None
     ponderation_individual_minutes: int | None = None
-    credits: int | None = None
+    credits: CreditNumber | None = None
     specific_education: bool = False
     tag_ids: list[int] = Field(default_factory=list)
     section_uuid: UUID | None = None

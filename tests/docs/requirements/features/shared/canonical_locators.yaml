@@ -543,7 +543,7 @@ locatorMappings:
     strategy: "[data-test-id=\"main-nav-panel\"] within {mainNavigation}"
     confidence: confirmed
   markAllAsReadLink:
-    strategy: "{notificationsPage} Link text 'Mark all as read'"
+    strategy: "{notificationsPage} action named 'Mark all as read'"
     confidence: inferred
   myLibraryNavItem:
     strategy: "[data-test-id=\"panel-library\"]"
@@ -552,76 +552,52 @@ locatorMappings:
     strategy: null
     confidence: unresolved
   notificationActionsMenu:
-    strategy: "MUI Menu with id 'notification-menu' and aria-label 'Notification options'"
+    strategy: "Menu with accessible name 'Notification options'"
     confidence: inferred
-  notificationDeleteRequest:
-    strategy: "POST '/notification/delete' body { notification_id: <id> }"
-    confidence: confirmed
   notificationListItem:
-    strategy: "{notificationsList} list item row (StyledListItem)"
+    strategy: "{notificationsList} list item row"
     confidence: inferred
   notificationListItemContent:
     strategy: "{notificationListItem} secondary message text region"
     confidence: inferred
   notificationListItemRelativeTimestamp:
-    strategy: "{notificationListItem} primary timestamp text region"
+    strategy: "{notificationListItem} relative time text following the actor name and bullet separator"
     confidence: inferred
   notificationListItemUnreadDot:
-    strategy: "{notificationListItem} MUI Badge variant 'dot'"
+    strategy: "{notificationListItem} unread dot at the leading edge of the row"
     confidence: inferred
   notificationListItemUserAvatar:
-    strategy: "{notificationListItem} avatar component showing initials"
+    strategy: "{notificationListItem} acting user's avatar, before the row text"
     confidence: inferred
   notificationListItemUserName:
-    strategy: "{notificationListItem} text region for notificationListItemUserName"
+    strategy: "{notificationListItem} acting user's name before the bullet separator"
     confidence: inferred
-  notificationMarkAllReadRequest:
-    strategy: "POST '/notification/mark-all-as-read'"
-    confidence: confirmed
   notificationMenuDeleteItem:
-    strategy: "{notificationActionsMenu} MenuItem text 'Delete'"
-    confidence: inferred
-  notificationMenuMarkAsReadItem:
-    strategy: "{notificationActionsMenu} MenuItem text 'Mark as read'"
+    strategy: "{notificationActionsMenu} menu item named 'Delete'"
     confidence: inferred
   notificationRowActionTrigger:
-    strategy: "{notificationListItem} icon-only trigger button showing MoreHoriz icon"
-    confidence: inferred
-  notificationsDropdownEmptyStateMessage:
-    strategy: "{notificationsDropdownPanel} text 'You do not have any notifications.'"
-    confidence: inferred
-  notificationsDropdownHeading:
-    strategy: "{notificationsDropdownPanel} heading with label 'Notifications'"
-    confidence: inferred
-  notificationsDropdownPanel:
-    strategy: "{topNavigationBar} dropdown for notificationsMenuTrigger"
+    strategy: "{notificationListItem} ellipsis menu button for that row"
     confidence: inferred
   notificationsEmptyStateMessage:
-    strategy: "{notificationsPage} text 'You have no notifications yet.'"
+    strategy: "{notificationsPage} informational banner with text 'You don’t have any notifications'"
     confidence: inferred
   notificationsErrorState:
-    strategy: "{notificationsPage} text starting with 'An error occurred:'"
+    strategy: "{notificationsPage} warning banner with text 'We have encountered an issue and are not able to display your notifications'"
     confidence: inferred
   notificationsList:
-    strategy: "{notificationsPage} MUI List container in NotificationsList"
+    strategy: "{notificationsPage} list of notification rows"
     confidence: inferred
-  notificationsListQuery:
-    strategy: "GET '/notification/list'"
-    confidence: confirmed
   notificationsLoadingState:
     strategy: "Loader component rendered by notifications page during query load"
-    confidence: inferred
-  notificationsMenuTrigger:
-    strategy: "[aria-controls=\"notifications-menu\"]"
     confidence: inferred
   notificationsPage:
     strategy: "URL pathname '/user/notifications'"
     confidence: confirmed
-  notificationsPagination:
-    strategy: "{notificationsPage} MUI Pagination with first/last buttons enabled"
+  notificationsPageLink:
+    strategy: "{topNavigationBar} link named 'Notifications'"
     confidence: inferred
-  notificationsSeeAllLink:
-    strategy: "{notificationsDropdownPanel} link with label 'See all'"
+  notificationsPagination:
+    strategy: "{notificationsPage} pager with first, previous, next, and last controls"
     confidence: inferred
   notificationsSettingsForm:
     strategy: "{notificationsSettingsPage} form"
@@ -636,7 +612,7 @@ locatorMappings:
     strategy: "{notificationsPage} h1 text 'Notifications'"
     confidence: inferred
   notificationsUnreadBadge:
-    strategy: "{notificationsMenuTrigger} badge showing unread notification count"
+    strategy: "{notificationsPageLink} numeric unread-count badge"
     confidence: inferred
   ownershipFilter:
     strategy: "{favouritesFilterToolbar} single-select filter showing placeholder 'Ownership' or active label Owned or Shared with me"

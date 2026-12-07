@@ -3,6 +3,7 @@ import {
   listProjectTagsOptions
 } from '@cf/api/gen/@tanstack/react-query.gen'
 import { WorkflowPermission } from '@cf/api/gen/types.gen'
+import CreditsField, { parseCredits } from '@cf/components/common/CreditsField'
 import DurationHoursMinutesFields from '@cf/components/common/DurationHoursMinutesFields'
 import WysiwygField from '@cf/components/common/UIPrimitives/WysiwygInput'
 import WholeHoursField from '@cf/components/common/WholeHoursField'
@@ -201,7 +202,10 @@ const EditNodeForm = ({
             meta.taskClassification = data.taskType || null
           }
           if (isProgramParent) {
-            meta.credits = toNullableNumber(data.credits)
+            const credits = parseCredits(data.credits)
+            if (credits !== undefined) {
+              meta.credits = credits
+            }
             meta.ponderationTheoryMinutes = toNullableNumber(
               data.ponderation?.theoryMinutes
             )
@@ -445,13 +449,18 @@ const EditNodeForm = ({
           )}
 
           {showProgramFields && (
-            <TextField
-              label={t('edit.credits')}
-              variant="outlined"
-              size="small"
-              type="number"
-              {...register('credits')}
-              InputProps={{ readOnly: !canEdit }}
+            <Controller
+              name="credits"
+              control={control}
+              render={({ field }) => (
+                <CreditsField
+                  label={t('edit.credits')}
+                  value={field.value}
+                  readOnly={!canEdit}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
             />
           )}
         </Stack>

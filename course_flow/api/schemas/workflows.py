@@ -8,6 +8,7 @@ from pydantic import Field
 from course_flow.api.common.schemas import CamelSchema
 from course_flow.api.schemas.auth import UserSummaryOut
 from course_flow.api.schemas.permissions import PermissionContextOut
+from course_flow.application.credits import CreditAmount, CreditNumber
 from course_flow.core.enum import WorkflowType
 
 WholeHoursInMinutes = Annotated[int, Field(ge=0, multiple_of=60)]
@@ -52,7 +53,7 @@ class WorkflowOverviewMetadataIn(CamelSchema):
     practical_time_minutes: WholeHoursInMinutes | None = None
     individual_time_minutes: WholeHoursInMinutes | None = None
     calculate_credits_automatically: bool | None = None
-    credits: int | float | None = Field(default=None, ge=0)
+    credits: CreditAmount | None = None
     calculate_classification_automatically: bool | None = None
     general_time_minutes: WholeHoursInMinutes | None = None
     specific_time_minutes: WholeHoursInMinutes | None = None
@@ -67,7 +68,7 @@ class WorkflowOverviewMetadataOut(CamelSchema):
     practical_time_minutes: int | None = None
     individual_time_minutes: int | None = None
     calculate_credits_automatically: bool = False
-    credits: int | float | None = None
+    credits: CreditNumber | None = None
     calculate_classification_automatically: bool = False
     general_time_minutes: int | None = None
     specific_time_minutes: int | None = None

@@ -2,7 +2,7 @@
 # Source: 2026-10-29 product requirement
 # Scope note: institution is optional user-entered text; discipline is one optional primary discipline selected from CourseFlow's existing fixed catalogue; profile-image add, replace, and removal use a separate save action from textual profile updates.
 # ADR: tests/docs/requirements/adr_requirement_normalization_for_test_generation.md
-# Cross-reference: tests/docs/requirements/features/user/profile_settings_requirements_v1.yaml (profile route, shared form, update action, and feedback); tests/docs/requirements/features/project/project_create_form_requirements_v1.yaml FR-PROJ-FORM-001 (canonical discipline option set); tests/docs/requirements/features/global/localization_requirements_v1.yaml FR-LOC-004 (localized fixed-reference labels and ordering); tests/docs/requirements/features/deferred/notifications_page_requirements_v1.yaml and tests/docs/requirements/features/deferred/top_navigation_notifications_dropdown_requirements_v1.yaml (existing avatar-bearing surfaces)
+# Cross-reference: tests/docs/requirements/features/user/profile_settings_requirements_v1.yaml (profile route, shared form, update action, and feedback); tests/docs/requirements/features/project/project_create_form_requirements_v1.yaml FR-PROJ-FORM-001 (canonical discipline option set); tests/docs/requirements/features/global/localization_requirements_v1.yaml FR-LOC-004 (localized fixed-reference labels and ordering); tests/docs/requirements/features/user/notifications_page_requirements_v1.yaml FR-NPAGE-002 (notification row avatar)
 
 documentPreconditions:
   - user is authenticated to CourseFlow

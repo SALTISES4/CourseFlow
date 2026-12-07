@@ -80,6 +80,10 @@ const common = {
     hoursInvalid: 'Enter a whole number of hours.',
     minutesInvalid: 'Enter minutes from 0 to 59.'
   },
+  credits: {
+    invalid:
+      'Enter a value from 0 to 99,999,999.99 with up to two decimal places.'
+  },
   errors: {
     unexpected: 'Something went wrong. Please try again.',
     requestFailed: 'The request could not be completed.',
