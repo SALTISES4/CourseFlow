@@ -346,9 +346,11 @@ const ExpandCollapseMenu = ({
 
   return (
     <>
-      {workflowViewType === WorkflowViewType.OUTCOME_TABLE && (
-        <OutcomeTableToolbar workflowType={workflowType} />
-      )}
+      {workflowViewType === WorkflowViewType.OUTCOME_TABLE &&
+        (workflowType === WorkflowType.COURSE ||
+          workflowType === WorkflowType.PROGRAM) && (
+          <OutcomeTableToolbar workflowType={workflowType} />
+        )}
       <SimpleMenu
         id="actions-menu"
         data-test-id="ExpandCollapseMenu"
