@@ -1,6 +1,6 @@
-import { WorkflowType } from '@cf/api/gen/types.gen'
 import { selectAllTags } from '@cf/features/graph/state/selectors/canonical.selectors'
 import { selectAllOutcomes } from '@cf/features/graph/state/selectors/outcomes.selectors'
+import { OutcomeTableWorkflowType } from '@cf/features/graph/state/selectors/outcomeTable.selectors'
 import { graphUiActions } from '@cf/features/graph/state/slices/graphUi.slice'
 import { outcomeTableUiActions } from '@cf/features/graph/state/slices/outcomeTableUi.slice'
 import type { AppDispatch, RootState } from '@cf/redux/store'
@@ -19,7 +19,7 @@ const PresentationControls = ({
   workflowType
 }: {
   graphUuid: string
-  workflowType: WorkflowType
+  workflowType: OutcomeTableWorkflowType
 }) => {
   const dispatch = useDispatch<AppDispatch>()
   const { t } = useTranslation('workflow')

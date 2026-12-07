@@ -1,4 +1,4 @@
-import { WorkflowType } from '@cf/api/gen/types.gen'
+import { OutcomeTableWorkflowType } from '@cf/features/graph/state/selectors/outcomeTable.selectors'
 import {
   type OutcomeTableUiState,
   outcomeTableUiActions
@@ -65,7 +65,11 @@ const sortLabels = {
   context: 'outcomeTable.sort.byContext'
 } satisfies Record<SortType, ParseKeys<'workflow'>>
 
-const SortMenu = ({ workflowType }: { workflowType: WorkflowType }) => {
+const SortMenu = ({
+  workflowType
+}: {
+  workflowType: OutcomeTableWorkflowType
+}) => {
   const { t } = useTranslation('workflow')
   const dispatch = useDispatch<AppDispatch>()
   const sortType = useSelector(
@@ -96,7 +100,7 @@ const SortMenu = ({ workflowType }: { workflowType: WorkflowType }) => {
     },
     {
       type: 'context',
-      show: workflowType === WorkflowType.COURSE
+      show: workflowType === 'course'
     }
   ]
   const menuItems: MenuItemType[] = modes.map(({ type, show }) => ({
@@ -116,7 +120,7 @@ const SortMenu = ({ workflowType }: { workflowType: WorkflowType }) => {
 const OutcomeTableToolbar = ({
   workflowType
 }: {
-  workflowType: WorkflowType
+  workflowType: OutcomeTableWorkflowType
 }) => (
   <Styled.ToolbarWrapper>
     <ViewToggle />

@@ -29,7 +29,7 @@ export type OutcomeTable = {
   tagGroups: ReturnType<typeof selectOutcomeTagGroups>
   board: GraphBoard
   outcomeTree: ReturnType<typeof selectOutcomeTagGroupsTree>
-  extraColumns: Record<'course' | 'program', ExtraColumn[]>
+  extraColumns: Record<OutcomeTableWorkflowType, ExtraColumn[]>
   groups: PreparedGroup[]
   groupedBy: 'sections' | 'channels' | 'context'
 
@@ -39,6 +39,8 @@ export type OutcomeTable = {
     nodes: Record<string, NodeEntity>
   }
 }
+
+export type OutcomeTableWorkflowType = 'course' | 'program'
 
 type CompletionRecord = Record<string, OutcomeCheckmarkStatus>
 

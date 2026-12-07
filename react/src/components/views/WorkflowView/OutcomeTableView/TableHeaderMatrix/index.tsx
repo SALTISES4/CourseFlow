@@ -1,5 +1,6 @@
 import {
   OutcomeTable,
+  OutcomeTableWorkflowType,
   selectIsOutcomeExpanded
 } from '@cf/features/graph/state/selectors/outcomeTable.selectors'
 import { outcomeTableUiActions } from '@cf/features/graph/state/slices/outcomeTableUi.slice'
@@ -10,7 +11,7 @@ import { Fragment, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 
-import { type ProjectTagsMap, type WorkflowType } from '..'
+import { type ProjectTagsMap } from '..'
 import * as Styled from '../styles'
 
 const TableHeader = ({
@@ -19,7 +20,7 @@ const TableHeader = ({
   projectTagsMap
 }: {
   table: OutcomeTable
-  workflowType: WorkflowType
+  workflowType: OutcomeTableWorkflowType
   projectTagsMap: ProjectTagsMap
 }) => {
   const { t } = useTranslation('workflow')
