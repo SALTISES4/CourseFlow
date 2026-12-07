@@ -26,7 +26,7 @@ class Programmeta(models.Model):
     ponderation_individual_minutes = models.PositiveBigIntegerField(
         null=True, blank=True
     )
-    credits = models.PositiveIntegerField(null=True, blank=True)
+    credits = models.DecimalField(null=True, blank=True, max_digits=10, decimal_places=2)
     classification_general_minutes = models.PositiveBigIntegerField(
         null=True, blank=True
     )

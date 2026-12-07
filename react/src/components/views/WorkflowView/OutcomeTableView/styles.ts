@@ -192,7 +192,16 @@ export const TagGroup = styled(Box)(({ theme }) => ({
 export const BodyRow = styled(Box, { target: 'body-row' })(({ theme }) => ({
   display: 'flex',
   '.checkmarks-group': {
-    boxShadow: `inset -1px 0 0 0 ${theme.palette.divider}`
+    position: 'relative',
+    '&:after': {
+      content: '""',
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      width: '1px',
+      height: '100%',
+      backgroundColor: theme.palette.divider
+    }
   },
   '&:not(.section-header-row):hover .checkmarks-group': {
     '&, & .table-cell': {

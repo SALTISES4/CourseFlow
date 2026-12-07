@@ -61,13 +61,19 @@ const MetadataFields = ({
       void onSave({ [key]: checked })
     }
 
-  const numericField = (
-    label: string,
-    key: MetadataKey,
+  const numericField = ({
+    label,
+    key,
     disabled = false,
     integer = false,
     fullWidth = false
-  ) => (
+  }: {
+    label: string
+    key: MetadataKey
+    disabled: boolean
+    integer: boolean
+    fullWidth?: boolean
+  }) => (
     <TextField
       label={label}
       type="number"
@@ -165,12 +171,12 @@ const MetadataFields = ({
             <SC.InfoBlockTitle>{t('metadata.credits')}</SC.InfoBlockTitle>
             <SC.InfoBlockContent>
               <Stack direction="row" spacing={2}>
-                {numericField(
-                  t('metadata.credits'),
-                  'credits',
-                  creditsAutomatic,
-                  true
-                )}
+                {numericField({
+                  label: t('metadata.credits'),
+                  key: 'credits',
+                  disabled: creditsAutomatic,
+                  integer: false
+                })}
                 {isProgram && (
                   <FormControlLabel
                     label={t('metadata.calculateCredits')}

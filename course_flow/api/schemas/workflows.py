@@ -52,7 +52,7 @@ class WorkflowOverviewMetadataIn(CamelSchema):
     practical_time_minutes: WholeHoursInMinutes | None = None
     individual_time_minutes: WholeHoursInMinutes | None = None
     calculate_credits_automatically: bool | None = None
-    credits: int | None = Field(default=None, ge=0)
+    credits: int | float | None = Field(default=None, ge=0)
     calculate_classification_automatically: bool | None = None
     general_time_minutes: WholeHoursInMinutes | None = None
     specific_time_minutes: WholeHoursInMinutes | None = None
@@ -67,7 +67,7 @@ class WorkflowOverviewMetadataOut(CamelSchema):
     practical_time_minutes: int | None = None
     individual_time_minutes: int | None = None
     calculate_credits_automatically: bool = False
-    credits: int | None = None
+    credits: int | float | None = None
     calculate_classification_automatically: bool = False
     general_time_minutes: int | None = None
     specific_time_minutes: int | None = None

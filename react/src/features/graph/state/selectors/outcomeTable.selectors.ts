@@ -29,7 +29,7 @@ export type OutcomeTable = {
   tagGroups: ReturnType<typeof selectOutcomeTagGroups>
   board: GraphBoard
   outcomeTree: ReturnType<typeof selectOutcomeTagGroupsTree>
-  extraColumns: Record<'course' | 'program', ExtraColumn[]>
+  extraColumns: Record<OutcomeTableWorkflowType, ExtraColumn[]>
   groups: PreparedGroup[]
   groupedBy: 'sections' | 'channels' | 'context'
 
@@ -39,6 +39,8 @@ export type OutcomeTable = {
     nodes: Record<string, NodeEntity>
   }
 }
+
+export type OutcomeTableWorkflowType = 'course' | 'program'
 
 type CompletionRecord = Record<string, OutcomeCheckmarkStatus>
 
@@ -373,6 +375,7 @@ function populateExtraColumns(
     linkedWorkflow?.individualTimeMinutes ?? node.ponderationIndividualMinutes
   const isSpecific = node.specificEducation
 
+  const credits = linkedWorkflow?.credits ?? node.credits
   const timeRequired = getEffectiveNodeTimeMinutes(node)
 
   const values: Record<ExtraColumnValueKey, number | null | undefined> = {
@@ -383,7 +386,7 @@ function populateExtraColumns(
     ponderationIndividualMinutes: individual,
     totalDurationMinutes: timeRequired,
     ponderationTotalMinutes: sumNullableValues([theory, practice, individual]),
-    totalCredits: node.credits
+    totalCredits: credits
   }
 
   for (const column of Object.keys(values) as ExtraColumnValueKey[]) {

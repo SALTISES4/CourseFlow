@@ -667,7 +667,7 @@ export type WorkflowOverviewMetadataOut = {
   /**
    * Credits
    */
-  credits?: number | null
+  credits?: number | number | null
   /**
    * Calculateclassificationautomatically
    */
@@ -841,7 +841,7 @@ export type WorkflowOverviewMetadataIn = {
   /**
    * Credits
    */
-  credits?: number | null
+  credits?: number | number | null
   /**
    * Calculateclassificationautomatically
    */

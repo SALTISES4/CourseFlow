@@ -1,5 +1,8 @@
 import { TagListItemOut } from '@cf/api/gen'
-import { selectOutcomeTable } from '@cf/features/graph/state/selectors/outcomeTable.selectors'
+import {
+  OutcomeTableWorkflowType,
+  selectOutcomeTable
+} from '@cf/features/graph/state/selectors/outcomeTable.selectors'
 import { useGraphProjectTags } from '@cf/features/graph/useGraphProjectTags'
 import { RootState } from '@cf/redux/store'
 import Alert from '@cfComponents/UIPrimitives/Alert'
@@ -16,8 +19,6 @@ import TableBodyNormal from './TableBodyNormal'
 import TableHeaderMatrix from './TableHeaderMatrix'
 import TablheHeaderNormal from './TableHeaderNormal'
 import { OuterScrollableWrap } from '../GraphView/styles'
-
-export type WorkflowType = WorkflowPageData['workflowType']
 
 export type ProjectTagsMap = Record<string, TagListItemOut>
 
@@ -43,7 +44,7 @@ const OutcomeTableView = ({
   const viewType = useSelector(
     (state: RootState) => state.graph.outcomeTableUi.viewType
   )
-  const workflowType = workflow.workflowType
+  const workflowType = workflow.workflowType as OutcomeTableWorkflowType
   const table = useSelector((state: RootState) =>
     selectOutcomeTable(state, workflow.graphUuid)
   )

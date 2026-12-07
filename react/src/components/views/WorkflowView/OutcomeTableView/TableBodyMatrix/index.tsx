@@ -3,6 +3,7 @@ import { WorkflowPermission } from '@cf/api/gen/types.gen'
 import { useResourcePermission } from '@cf/context/workspacePermissionsContext'
 import {
   OutcomeTable,
+  OutcomeTableWorkflowType,
   selectIsOutcomeExpanded
 } from '@cf/features/graph/state/selectors/outcomeTable.selectors'
 import {
@@ -25,7 +26,6 @@ import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 
-import { type WorkflowType } from '..'
 import Checkmark, { OutcomeCheckmarkStatus } from '../Checkmark'
 import {
   affectedOutcomeUuids,
@@ -38,7 +38,7 @@ const TableBody = ({
   workflowType
 }: {
   table: OutcomeTable
-  workflowType: WorkflowType
+  workflowType: OutcomeTableWorkflowType
 }) => {
   const { t, i18n } = useTranslation('workflow')
   const canAssignOutcomes = useResourcePermission(
@@ -51,6 +51,7 @@ const TableBody = ({
     const sectionTitle = displaySystemTitle(t, section, sectionDefaultTitle)
     const sectionNodes = table.groups[sectionIndex].nodes.map((n) => n.uuid)
     const extraColumns = table.extraColumns[workflowType]
+    //
 
     return (
       <Styled.SemanticGroup
@@ -260,7 +261,7 @@ const SectionHeaderRow = ({
   index: number
   title: string
   table: OutcomeTable
-  workflowType: WorkflowType
+  workflowType: OutcomeTableWorkflowType
 }) => {
   const { i18n } = useTranslation('workflow')
   const extraColumns = table.extraColumns[workflowType]
@@ -342,7 +343,7 @@ const GrandTotalRow = ({
   workflowType
 }: {
   table: OutcomeTable
-  workflowType: WorkflowType
+  workflowType: OutcomeTableWorkflowType
 }) => {
   const { t, i18n } = useTranslation('workflow')
   const extraColumns = table.extraColumns[workflowType]

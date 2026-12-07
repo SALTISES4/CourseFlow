@@ -339,7 +339,7 @@ export const zWorkflowOverviewMetadataOut = z.object({
   practicalTimeMinutes: z.number().int().nullish(),
   individualTimeMinutes: z.number().int().nullish(),
   calculateCreditsAutomatically: z.boolean().optional().default(false),
-  credits: z.number().int().nullish(),
+  credits: z.union([z.number().int(), z.number()]).nullish(),
   calculateClassificationAutomatically: z.boolean().optional().default(false),
   generalTimeMinutes: z.number().int().nullish(),
   specificTimeMinutes: z.number().int().nullish()
@@ -447,7 +447,7 @@ export const zWorkflowOverviewMetadataIn = z.object({
   practicalTimeMinutes: z.number().int().gte(0).nullish(),
   individualTimeMinutes: z.number().int().gte(0).nullish(),
   calculateCreditsAutomatically: z.boolean().nullish(),
-  credits: z.number().int().gte(0).nullish(),
+  credits: z.union([z.number().int(), z.number()]).nullish(),
   calculateClassificationAutomatically: z.boolean().nullish(),
   generalTimeMinutes: z.number().int().gte(0).nullish(),
   specificTimeMinutes: z.number().int().gte(0).nullish()
