@@ -2831,6 +2831,10 @@ export type NotificationItemOut = {
    */
   uuid: string
   /**
+   * Triggeredby
+   */
+  triggeredBy: string | null
+  /**
    * Messagecode
    */
   messageCode: string | null

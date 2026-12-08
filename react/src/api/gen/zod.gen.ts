@@ -1440,6 +1440,7 @@ export const zUserListOut = z.object({
  */
 export const zNotificationItemOut = z.object({
   uuid: z.string().uuid(),
+  triggeredBy: z.string().nullable(),
   messageCode: z.string().nullable(),
   messageParams: z.record(z.unknown()),
   legacyMessage: z.string().nullable(),

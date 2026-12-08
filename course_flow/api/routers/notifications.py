@@ -35,6 +35,7 @@ router = Router(tags=["notifications"], by_alias=True)
 def _notification_item_out(notification: Notification) -> NotificationItemOut:
     return NotificationItemOut(
         uuid=notification.uuid,
+        triggered_by="TODO: User name", # TODO: grab the user that triggered the notification
         message_code=notification.message_code,
         message_params=notification.message_params,
         legacy_message=notification.legacy_message,

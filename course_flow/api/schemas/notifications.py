@@ -7,6 +7,7 @@ from course_flow.api.common.schemas import CamelSchema
 
 class NotificationItemOut(CamelSchema):
     uuid: UUID
+    triggered_by: str | None # TODO: name of the user that triggered the notification
     message_code: str | None
     message_params: dict[str, Any]
     legacy_message: str | None
