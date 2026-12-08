@@ -38,7 +38,7 @@ import {
   useQuery,
   useQueryClient
 } from '@tanstack/react-query'
-import { type MouseEvent, useEffect, useState } from 'react'
+import { type MouseEvent, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import * as SC from './style'
@@ -130,45 +130,50 @@ const NotificationsPage = (): JSX.Element => {
     return notification.legacyMessage ?? t('notifications:messageUnavailable')
   }
 
-  function handleMenuOpen(
-    event: MouseEvent<HTMLElement>,
-    notification: NotificationItemOut
-  ) {
-    event.currentTarget.setAttribute('aria-controls', 'notification-men')
-    event.currentTarget.setAttribute('aria-expanded', 'true')
+  const handleMenuOpen = useCallback(
+    (event: MouseEvent<HTMLElement>, notification: NotificationItemOut) => {
+      event.stopPropagation()
 
-    setPageState((prev) => ({
-      ...prev,
-      notification,
-      menuAnchor: event.currentTarget
-    }))
-  }
+      event.currentTarget.setAttribute('aria-controls', 'notification-men')
+      event.currentTarget.setAttribute('aria-expanded', 'true')
 
-  function handleMenuClose() {
+      setPageState((prev) => ({
+        ...prev,
+        notification,
+        menuAnchor: event.currentTarget
+      }))
+    },
+    []
+  )
+
+  const handleMenuClose = useCallback(() => {
     const anchor = pageState.menuAnchor
-    if (anchor) {
-      anchor.removeAttribute('aria-controls')
-      anchor.setAttribute('aria-expanded', 'false')
+    if (!anchor) {
+      return
     }
+
+    anchor.removeAttribute('aria-controls')
+    anchor.setAttribute('aria-expanded', 'false')
     setPageState((state) => ({
       ...state,
       notification: null,
       menuAnchor: null
     }))
-  }
+  }, [pageState.menuAnchor])
 
-  function onMarkAsReadClick() {
-    const { notification } = pageState
-    if (!notification) {
-      return
-    }
-    markOneMutation.mutate(
-      { path: { uuid: String(notification.uuid) } },
-      { onSettled: () => handleMenuClose() }
-    )
-  }
+  const onMarkAsReadClick = useCallback(
+    (notification: NotificationItemOut) => {
+      return () => {
+        markOneMutation.mutate(
+          { path: { uuid: String(notification.uuid) } },
+          { onSettled: () => handleMenuClose() }
+        )
+      }
+    },
+    [markOneMutation, handleMenuClose]
+  )
 
-  function onDeleteClick() {
+  const onDeleteClick = useCallback(() => {
     const { notification } = pageState
     if (!notification) {
       return
@@ -177,20 +182,24 @@ const NotificationsPage = (): JSX.Element => {
       { path: { uuid: notification.uuid } },
       { onSettled: () => handleMenuClose() }
     )
-  }
+  }, [deleteMutation, handleMenuClose, pageState])
 
-  function onMarkAllAsReadClick(e: MouseEvent) {
-    e.preventDefault()
-    markAllMutation.mutate({})
-  }
+  const onMarkAllAsReadClick = useCallback(
+    (e: MouseEvent) => {
+      e.preventDefault()
+      markAllMutation.mutate({})
+    },
+    [markAllMutation]
+  )
 
-  function onPaginationChange(_e: unknown, nextPage: number) {
+  const onPaginationChange = useCallback((_e: unknown, nextPage: number) => {
     setPage(nextPage)
-  }
+  }, [])
 
   if (isLoading) {
     return <Loader />
   }
+
   if (isError) {
     return <div>{t('notifications:loadFailed')}</div>
   }
@@ -229,6 +238,7 @@ const NotificationsPage = (): JSX.Element => {
             <SC.StyledListItem
               key={String(n.uuid)}
               alignItems="flex-start"
+              onClick={onMarkAsReadClick(n)}
               sx={{
                 backgroundColor: !n.isRead ? 'courseflow.lightest' : null
               }}
@@ -280,7 +290,7 @@ const NotificationsPage = (): JSX.Element => {
           }}
         >
           {pageState.notification && !pageState.notification.isRead && (
-            <MenuItem onClick={onMarkAsReadClick}>
+            <MenuItem onClick={onMarkAsReadClick(pageState.notification)}>
               {t('notifications:markAsRead')}
             </MenuItem>
           )}
