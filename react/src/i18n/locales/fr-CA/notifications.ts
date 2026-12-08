@@ -4,6 +4,11 @@ import type notifications from '../en-CA/notifications'
 const notificationsFr = {
   title: 'Notifications',
   empty: 'Vous n’avez pas encore de notifications.',
+  justNow: 'À l’instant',
+  zeroUnread: 'Aucune nouvelle notification',
+  hasUnread: 'Afficher les notifications ({{count}} à lire)',
+  weekAgo_one: 'Il y a {{count}} semaine',
+  weekAgo_other: 'Il y a {{count}} semaines',
   markAllAsRead: 'Tout marquer comme lu',
   markAsRead: 'Marquer comme lu',
   showMenu: 'Afficher le menu des notifications',
