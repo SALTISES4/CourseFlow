@@ -35,8 +35,6 @@ const common = {
     collapseSidebar: 'Collapse sidebar',
     profile: 'Profile',
     passwordReset: 'Password reset',
-    notificationsEmpty: 'No new notifications',
-    notificationsCount: 'Show {{count}} new notifications',
     notificationSettings: 'Notification settings',
     signOut: 'Sign out',
     addMenu: 'Add menu',

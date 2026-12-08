@@ -1,6 +1,11 @@
 const notifications = {
   title: 'Notifications',
   empty: 'You have no notifications yet.',
+  justNow: 'Just now',
+  zeroUnread: 'No new notifications',
+  hasUnread: 'Show {{count}} new notifications',
+  weekAgo_one: '{{count}} week ago',
+  weekAgo_other: '{{count}} weeks ago',
   markAllAsRead: 'Mark all as read',
   markAsRead: 'Mark as read',
   showMenu: 'Show notifications menu',

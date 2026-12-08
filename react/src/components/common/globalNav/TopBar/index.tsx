@@ -80,7 +80,7 @@ const AddMenu = ({ show = true }) => {
 }
 
 const NotificationsButton = () => {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation('notifications')
   const { data, isLoading } = useQuery(listMyNotificationsOptions())
 
   const unreadCount = isLoading ? 0 : (data?.meta.unreadCount ?? 0)
@@ -92,8 +92,8 @@ const NotificationsButton = () => {
       size="large"
       aria-label={
         unreadCount >= 1
-          ? t('navigation.notificationsCount', { count: unreadCount })
-          : t('navigation.notificationsEmpty')
+          ? t('hasUnread', { count: unreadCount })
+          : t('zeroUnread')
       }
       aria-haspopup={false}
     >

@@ -38,6 +38,9 @@ import {
   useQuery,
   useQueryClient
 } from '@tanstack/react-query'
+import { FormatDistanceStrictUnit, formatDistanceToNowStrict } from 'date-fns'
+import { enCA, enUS, fr } from 'date-fns/locale'
+import { TFunction } from 'i18next'
 import { type MouseEvent, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -56,6 +59,54 @@ const invalidateAllNotificationListQueries = (queryClient: QueryClient) =>
       )
     }
   })
+
+function formatPrettyDate(
+  date: string,
+  locale = enUS,
+  t: TFunction<readonly ['notifications', 'common'], undefined>
+): string {
+  const diff = Date.now() - new Date(date).getTime()
+
+  const minute = 60_000
+  const hour = 60 * minute
+  const day = 24 * hour
+  const week = 7 * day
+  const year = 52 * week
+
+  if (diff < minute) {
+    return t('notifications:justNow')
+  }
+
+  let timeUnit: FormatDistanceStrictUnit | null = null
+
+  if (diff < hour) {
+    timeUnit = 'minute'
+  }
+
+  if (diff >= hour && diff < day) {
+    timeUnit = 'hour'
+  }
+
+  if (diff >= day && diff < week) {
+    timeUnit = 'day'
+  }
+
+  if (diff >= year) {
+    timeUnit = 'year'
+  }
+
+  if (timeUnit) {
+    return formatDistanceToNowStrict(date, {
+      unit: timeUnit,
+      locale,
+      addSuffix: true
+    })
+  }
+
+  // custom format for the weeks since date-fns unit doesn't support it
+  const weeks = Math.floor(diff / week)
+  return t('notifications:weekAgo', { count: weeks })
+}
 
 const NotificationsPage = (): JSX.Element => {
   const { t, i18n } = useTranslation(['notifications', 'common'])
@@ -111,10 +162,10 @@ const NotificationsPage = (): JSX.Element => {
 
   const items = data?.items ?? []
   const locale = normalizeLocale(i18n.resolvedLanguage)
-  const dateFormatter = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short'
-  })
+  const locales = {
+    'en-CA': enCA,
+    'fr-CA': fr
+  }
 
   const formatMessage = (notification: NotificationItemOut): string => {
     if (notification.messageCode) {
@@ -255,7 +306,11 @@ const NotificationsPage = (): JSX.Element => {
               <ListItemButton>
                 {!n.isRead && <Badge color="primary" variant="dot" />}
                 <ListItemText
-                  primary={dateFormatter.format(new Date(n.dateCreated))}
+                  primary={formatPrettyDate(
+                    n.dateCreated,
+                    locales[locale] ?? enUS,
+                    t
+                  )}
                   secondary={
                     <Typography
                       sx={{ display: 'inline' }}
