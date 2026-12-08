@@ -21,12 +21,15 @@ import {
 } from '@cf/api/gen/@tanstack/react-query.gen'
 import type { NotificationItemOut } from '@cf/api/gen/types.gen'
 import { normalizeLocale } from '@cf/i18n'
+import ThemeHelper from '@cf/utility/ThemeHelper.class'
 import Loader from '@cfComponents/UIPrimitives/Loader'
 import * as SCCommon from '@cfMUI/helper'
 import DotsIcon from '@mui/icons-material/MoreHoriz'
+import Avatar from '@mui/material/Avatar'
 import Badge from '@mui/material/Badge'
 import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
+import ListItemAvatar from '@mui/material/ListItemAvatar'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
 import Menu from '@mui/material/Menu'
@@ -305,12 +308,18 @@ const NotificationsPage = (): JSX.Element => {
             >
               <ListItemButton>
                 {!n.isRead && <Badge color="primary" variant="dot" />}
+                <ListItemAvatar>
+                  <Avatar alt={n.triggeredBy ?? ''}>
+                    {n.triggeredBy &&
+                      ThemeHelper.getInitials(n.triggeredBy).toUpperCase()}
+                  </Avatar>
+                </ListItemAvatar>
                 <ListItemText
-                  primary={formatPrettyDate(
-                    n.dateCreated,
-                    locales[locale] ?? enUS,
-                    t
-                  )}
+                  primary={[
+                    n.triggeredBy,
+                    '•',
+                    formatPrettyDate(n.dateCreated, locales[locale] ?? enUS, t)
+                  ].join(' ')}
                   secondary={
                     <Typography
                       sx={{ display: 'inline' }}
