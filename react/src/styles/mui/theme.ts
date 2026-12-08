@@ -63,6 +63,13 @@ const themeOptions = {
     fontFamily: ['"Open Sans"', 'Helvetica', 'Arial', 'sans-serif'].join(',')
   },
   components: {
+    MuiAvatar: {
+      styleOverrides: {
+        root: {
+          background: '#B2B6C0'
+        }
+      }
+    },
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme }) => ({
