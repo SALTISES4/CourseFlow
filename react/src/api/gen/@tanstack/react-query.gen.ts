@@ -58,6 +58,7 @@ import {
   getReferenceData,
   getRelatedWorkflows,
   getSection,
+  getUnreadNotificationCount,
   getWorkflow,
   getWorkspaceEditLock,
   insertGraphChannelBelow,
@@ -206,6 +207,8 @@ import type {
   GetRelatedWorkflowsResponse,
   GetSectionData,
   GetSectionResponse,
+  GetUnreadNotificationCountData,
+  GetUnreadNotificationCountResponse,
   GetWorkflowData,
   GetWorkflowResponse,
   GetWorkspaceEditLockData,
@@ -2698,6 +2701,34 @@ export const listUsersOptions = (options?: Options<ListUsersData>) =>
       return data
     },
     queryKey: listUsersQueryKey(options)
+  })
+
+export const getUnreadNotificationCountQueryKey = (
+  options?: Options<GetUnreadNotificationCountData>
+) => createQueryKey('getUnreadNotificationCount', options)
+
+/**
+ * Get Unread Notification Count
+ */
+export const getUnreadNotificationCountOptions = (
+  options?: Options<GetUnreadNotificationCountData>
+) =>
+  queryOptions<
+    GetUnreadNotificationCountResponse,
+    DefaultError,
+    GetUnreadNotificationCountResponse,
+    ReturnType<typeof getUnreadNotificationCountQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getUnreadNotificationCount({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true
+      })
+      return data
+    },
+    queryKey: getUnreadNotificationCountQueryKey(options)
   })
 
 export const listMyNotificationsQueryKey = (

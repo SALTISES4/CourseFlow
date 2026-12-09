@@ -97,6 +97,8 @@ import type {
   GetRelatedWorkflowsResponses,
   GetSectionData,
   GetSectionResponses,
+  GetUnreadNotificationCountData,
+  GetUnreadNotificationCountResponses,
   GetWorkflowData,
   GetWorkflowResponses,
   GetWorkspaceEditLockData,
@@ -297,6 +299,8 @@ import {
   zGetRelatedWorkflowsResponse,
   zGetSectionData,
   zGetSectionResponse,
+  zGetUnreadNotificationCountData,
+  zGetUnreadNotificationCountResponse,
   zGetWorkflowData,
   zGetWorkflowResponse,
   zGetWorkspaceEditLockData,
@@ -2236,6 +2240,28 @@ export const listUsers = <ThrowOnError extends boolean = false>(
       await zListUsersResponse.parseAsync(data),
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/user',
+    ...options
+  })
+
+/**
+ * Get Unread Notification Count
+ */
+export const getUnreadNotificationCount = <
+  ThrowOnError extends boolean = false
+>(
+  options?: Options<GetUnreadNotificationCountData, ThrowOnError>
+) =>
+  (options?.client ?? client).get<
+    GetUnreadNotificationCountResponses,
+    unknown,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await zGetUnreadNotificationCountData.parseAsync(data),
+    responseValidator: async (data) =>
+      await zGetUnreadNotificationCountResponse.parseAsync(data),
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/user/me/notifications/unread',
     ...options
   })
 
