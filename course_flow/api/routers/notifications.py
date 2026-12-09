@@ -20,7 +20,6 @@ from course_flow.api.schemas.notifications import (
     NotificationItemOutResp,
     NotificationListMetaOut,
     NotificationListOut,
-    NotificationsUnreadCountOut,
     NotificationsMarkAllAsReadMetaOut,
     NotificationsMarkAllAsReadOut,
 )
@@ -49,24 +48,6 @@ def _ensure_owner(*, notification: Notification, user_id: int) -> None:
     if notification.user_id != user_id:
         raise ExpectedApiError(403, "notification_access_denied")
 
-
-@router.get(
-    "/me/notifications/unread",
-    response=NotificationsUnreadCountOut,
-    auth=BearerAuth(),
-    operation_id="getUnreadNotificationCount",
-)
-def get_unread_notification_count(
-    request
-):
-    current_user = get_current_user(request)
-    unread_count = get_notification_service().unread_count_for_user(
-        user_id=current_user.id,
-    )
-
-    return NotificationsUnreadCountOut(
-        unread_count=unread_count
-    )
 
 @router.get(
     "/me/notifications",

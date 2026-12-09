@@ -2823,16 +2823,6 @@ export type UserListOut = {
 }
 
 /**
- * NotificationsUnreadCountOut
- */
-export type NotificationsUnreadCountOut = {
-  /**
-   * Unreadcount
-   */
-  unreadCount: number
-}
-
-/**
  * NotificationItemOut
  */
 export type NotificationItemOut = {
@@ -5219,23 +5209,6 @@ export type ListUsersResponses = {
 }
 
 export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses]
-
-export type GetUnreadNotificationCountData = {
-  body?: never
-  path?: never
-  query?: never
-  url: '/api/user/me/notifications/unread'
-}
-
-export type GetUnreadNotificationCountResponses = {
-  /**
-   * OK
-   */
-  200: NotificationsUnreadCountOut
-}
-
-export type GetUnreadNotificationCountResponse =
-  GetUnreadNotificationCountResponses[keyof GetUnreadNotificationCountResponses]
 
 export type ListMyNotificationsData = {
   body?: never

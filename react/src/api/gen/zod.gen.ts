@@ -1436,13 +1436,6 @@ export const zUserListOut = z.object({
 })
 
 /**
- * NotificationsUnreadCountOut
- */
-export const zNotificationsUnreadCountOut = z.object({
-  unreadCount: z.number().int()
-})
-
-/**
  * NotificationItemOut
  */
 export const zNotificationItemOut = z.object({
@@ -2856,17 +2849,6 @@ export const zListUsersData = z.object({
  * OK
  */
 export const zListUsersResponse = zUserListOut
-
-export const zGetUnreadNotificationCountData = z.object({
-  body: z.never().optional(),
-  path: z.never().optional(),
-  query: z.never().optional()
-})
-
-/**
- * OK
- */
-export const zGetUnreadNotificationCountResponse = zNotificationsUnreadCountOut
 
 export const zListMyNotificationsData = z.object({
   body: z.never().optional(),

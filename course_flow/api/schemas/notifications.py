@@ -36,9 +36,6 @@ class NotificationListOut(CamelSchema):
     meta: NotificationListMetaOut
 
 
-class NotificationsUnreadCountOut(CamelSchema):
-    unread_count: int
-
 class NotificationsMarkAllAsReadMetaOut(CamelSchema):
     updated_count: int
     unread_count: int
