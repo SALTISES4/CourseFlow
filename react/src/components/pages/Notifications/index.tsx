@@ -119,7 +119,8 @@ const NotificationsPage = (): JSX.Element => {
   const { data, isLoading, isError } = useQuery({
     ...listMyNotificationsOptions({
       query: { page, page_size: PAGE_SIZE }
-    })
+    }),
+    refetchInterval: 15000
   })
 
   const meta = data?.meta

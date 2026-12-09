@@ -1,7 +1,7 @@
 import { logoutRequest } from '@cf/api/auth'
 import { clearAccessToken } from '@cf/api/authToken'
 import { WorkflowTypeIn } from '@cf/api/gen'
-import { listMyNotificationsOptions } from '@cf/api/gen/@tanstack/react-query.gen'
+import { getUnreadNotificationCountOptions } from '@cf/api/gen/@tanstack/react-query.gen'
 import { DialogMode, useDialog } from '@cf/hooks/useDialog'
 import { CFRoutes } from '@cf/router/appRoutes'
 import { MenuItemType, SimpleMenu } from '@cfComponents/menu/Menu'
@@ -81,9 +81,12 @@ const AddMenu = ({ show = true }) => {
 
 const NotificationsButton = () => {
   const { t } = useTranslation('notifications')
-  const { data, isLoading } = useQuery(listMyNotificationsOptions())
+  const { data, isLoading } = useQuery({
+    ...getUnreadNotificationCountOptions(),
+    refetchInterval: 15000
+  })
 
-  const unreadCount = isLoading ? 0 : (data?.meta.unreadCount ?? 0)
+  const unreadCount = isLoading ? 0 : (data?.unreadCount ?? 0)
 
   return (
     <IconButton
