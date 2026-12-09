@@ -82,7 +82,9 @@ const AddMenu = ({ show = true }) => {
 const NotificationsButton = () => {
   const { t } = useTranslation('notifications')
   const { data, isLoading } = useQuery({
-    ...listMyNotificationsOptions(),
+    ...listMyNotificationsOptions({
+      query: { page: 1, page_size: 10 }
+    }),
     refetchInterval: 15000
   })
 
